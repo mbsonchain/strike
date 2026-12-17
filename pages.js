@@ -67,7 +67,13 @@ export function experienceMarkup(view) {
       <nav class="catalog-panel" aria-label="Strikeout catalog"><div class="catalog-list">${menuPages.map(item => `<a class="catalog-row" data-section="${item.slug}"${markAttribute(item)} href="/${item.slug}">${escapeHtml(item.title)}</a>`).join('')}</div></nav>
     </div>
     <nav class="controls" aria-label="View navigation">
+      <svg class="film-credit" viewBox="0 0 2872 136" role="img" aria-label="Ghost Town (2025) is a reminder to live in the present" focusable="false">
+        <use href="#ghost-town-reminder"/>
+      </svg>
       <button class="view-switch" role="switch" aria-label="Catalog view" aria-checked="${view === 'catalog'}"><span></span></button>
+      <svg class="film-credit" viewBox="0 0 2872 136" role="img" aria-label="Directed, edited, and mixed by Matteo Alessandro Salvadei" focusable="false">
+        <use href="#ghost-town-byline"/>
+      </svg>
     </nav>
   </div>`;
 }
