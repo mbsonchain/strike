@@ -6,7 +6,6 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
 import { menuPages } from '../content.js';
-import { noteMarkup } from '../pages.js';
 
 const exec = promisify(execFile);
 const sourceRoot = new URL('../', import.meta.url);
@@ -32,7 +31,7 @@ test('every page loads one complete release, and a playback-only update changes 
       const assets = ['styles.css', 'mobile.css', 'pages.css', 'measurement.js'];
       if (note) {
         const noteDir = `/releases/${release}/assets/notes/`;
-        assert.ok(html.includes(noteMarkup(note, noteDir)), page);
+        assert.doesNotMatch(html, /\/assets\/notes\//, page);
         assert.ok(html.includes(`<body data-page="${note.slug}" data-note>`), page);
         if (note.scenery) {
           assert.doesNotMatch(html, /name="theme-color"/);
@@ -52,15 +51,23 @@ test('every page loads one complete release, and a playback-only update changes 
         const art = note.art || note.slug;
         const file = art + '.svg';
         const about = note.slug === 'about';
-        const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
-        assert.deepEqual(images, [noteDir + (about ? 'about-desktop.svg' : file)], page);
-        const mobile = html.match(/<source [^>]+srcset="([^"]+)"/)?.[1];
-        assert.equal(mobile, about || note.note.site ? noteDir + art + '-mobile.svg' : undefined);
+        const desktop = noteDir + (about ? 'about-desktop.svg' : file);
+        const mobile = about || note.note.site ? noteDir + art + '-mobile.svg' : undefined;
+        const picture = html.match(/<div class="note-drawing">\s*<picture>(.*?)<\/picture>/s)?.[1];
+        assert.ok(picture?.includes('<img '), page);
+        assert.equal(picture.includes('<source '), Boolean(mobile), page);
+        const embedded = [...picture.matchAll(/(?:srcset|src)="data:image\/svg\+xml;base64,([^"]+)"/g)];
+        const expected = mobile ? [mobile, desktop] : [desktop];
+        assert.equal(embedded.length, expected.length, page);
+        for (const [i, asset] of expected.entries()) {
+          const bytes = await readFile(join(root, 'dist', asset));
+          assert.ok(bytes.equals(Buffer.from(embedded[i][1], 'base64')), asset);
+        }
         assert.equal(html.includes('class="about-wordmark" href="/" aria-label="STRIKEOUT home"'), about);
         const drawing = await readFile(join(root, 'assets/notes', file), 'utf8');
         assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'), drawing);
         assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), drawing);
-        for (const variant of about ? [images[0], mobile] : mobile ? [mobile] : []) {
+        for (const variant of about ? [desktop, mobile] : mobile ? [mobile] : []) {
           const layout = await readFile(join(root, 'dist', variant), 'utf8');
           const paths = svg => [...svg.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
           assert.deepEqual(paths(layout), paths(drawing));
@@ -76,6 +83,7 @@ test('every page loads one complete release, and a playback-only update changes 
           }
         }
       } else {
+        assert.doesNotMatch(html, /data:image\/svg\+xml;base64,/, page);
         assets.push('app.js');
       }
       for (const asset of assets) {
