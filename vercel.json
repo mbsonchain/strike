@@ -7,9 +7,14 @@
   "redirects": [
     { "source": "/ssc", "destination": "/service", "permanent": true }
   ],
+  "rewrites": [
+    { "source": "/releases/:release/assets/notes/:file.svg", "destination": "/assets/notes/:file.svg" },
+    { "source": "/releases/:release/:file.css", "destination": "/:file.css" },
+    { "source": "/releases/:release/:file.js", "destination": "/:file.js" }
+  ],
   "headers": [
     {
-      "source": "/releases/(.*)",
+      "source": "/releases/:release/:file",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
