@@ -77,14 +77,20 @@ app.addEventListener('click', event => {
   const control = event.target.closest('a, button, input, textarea, select, summary, [contenteditable], [role="button"], [role="switch"]');
   if (control?.matches('a')) {
     if (control.origin !== location.origin || control.target || control.hasAttribute('download')) return;
-    event.preventDefault();
     // Pointer taps preview a mobile section before opening it; keyboard links stay direct.
-    if (mobile.matches && event.detail > 0 && control.matches('.catalog-row') && !control.hasAttribute('data-preview')) {
-      app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
-      control.setAttribute('data-preview', '');
-      scrollToContent();
+    if (control.matches('.catalog-row')) {
+      if (mobile.matches && event.detail > 0 && !control.hasAttribute('data-preview')) {
+        event.preventDefault();
+        app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
+        control.setAttribute('data-preview', '');
+        scrollToContent();
+      } else {
+        // Follow the real link to the page with embedded handwriting, even from an older catalog.
+        control.removeAttribute('data-preview');
+      }
       return;
     }
+    event.preventDefault();
     navigate(control.href);
   } else if (control?.matches('.view-switch')) {
     navigate(app.querySelector('.experience').dataset.view === 'video' ? '/catalog' : '/ghosts');
