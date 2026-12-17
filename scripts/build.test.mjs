@@ -66,8 +66,11 @@ test('every page loads one complete release, and a playback-only update changes 
           assert.deepEqual(paths(layout), paths(drawing));
           if (about) {
             assert.match(layout, /id="strikeout"/);
-            assert.match(layout, /id="summer" transform="translate\(-?\d+ 22\)/);
-            assert.equal(/id="summer" transform="[^"]*rotate\(/.test(layout), variant !== mobile);
+            assert.match(layout, /<\/g>\s*<path id="summer" transform="translate\(-7 22\) rotate\(4 327 719\.5\)/);
+            assert.match(layout, variant === mobile ? /<g stroke-width="0\.9">/ : /<g transform="translate\(0 10\)">/);
+            for (const id of ['venture-development', 'ecosystem']) {
+              assert.match(layout, new RegExp(`id="${id}" transform="[^"]*scale\\(1\\.15\\)`));
+            }
           } else {
             assert.match(layout, /id="address" transform="translate\(0 \d+\)/);
           }
