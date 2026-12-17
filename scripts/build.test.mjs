@@ -14,7 +14,7 @@ const sourceRoot = new URL('../', import.meta.url);
 test('every page loads one complete release, and a playback-only update changes all asset addresses', async t => {
   const root = await mkdtemp(join(tmpdir(), 'strikeout-build-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
+  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.css', 'measurement.js']) {
     await cp(new URL(file, sourceRoot), join(root, file), { recursive: true });
   }
   async function build() {
@@ -29,7 +29,7 @@ test('every page loads one complete release, and a playback-only update changes 
         continue;
       }
       const note = menuPages.find(entry => page === `${entry.slug}.html`);
-      const assets = ['styles.css', 'mobile.css', 'pages.css'];
+      const assets = ['styles.css', 'mobile.css', 'pages.css', 'measurement.css', 'measurement.js'];
       if (note) {
         const noteDir = `/releases/${release}/assets/notes/`;
         assert.ok(html.includes(noteMarkup(note, noteDir)), page);
@@ -48,7 +48,7 @@ test('every page loads one complete release, and a playback-only update changes 
         }
         assert.ok(html.includes(`style="--note-color: ${note.backgroundColor}"`), page);
         assert.doesNotMatch(html, /<iframe|Coming soon/i);
-        assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`]);
+        assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`, `/releases/${release}/measurement.js`]);
         const art = note.art || note.slug;
         const file = art + '.svg';
         const about = note.slug === 'about';
@@ -81,7 +81,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(!html.includes(`"/${asset}"`), `${page}: unversioned ${asset}`);
       }
     }
-    for (const file of ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
+    for (const file of ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.css', 'measurement.js']) {
       assert.equal(await readFile(join(root, 'dist/releases', release, file), 'utf8'), await readFile(join(root, file), 'utf8'));
     }
     const app = await readFile(join(root, 'dist/releases', release, 'app.js'), 'utf8');
