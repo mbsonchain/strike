@@ -56,7 +56,7 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
 .catalog-row[data-section="studios"] { --highlight-color: #799dbb; --highlight-ink: #080a0d; --highlight-image: url('/assets/strikeout-sky.jpg'); --highlight-position: center 25%; --highlight-size: 135% auto; }
 .catalog-row[data-section="studios"]::before { filter: brightness(1.18) saturate(1.2); }
 .catalog-row[data-section="dopo"] { --highlight-color: #fbae9d; --highlight-ink: #080a0d; }
-.catalog-row[data-section="formal"] { --highlight-color: #cbb98f; --highlight-ink: #080a0d; --highlight-image: url('/assets/formal-camo-landscape.jpg'); }
+.catalog-row[data-section="formal"] { --highlight-color: #c8985d; --highlight-ink: #080a0d; --highlight-image: url('/assets/formal-street-vegetato-repeat.svg'); --highlight-size: auto; --highlight-position: 0 0; --highlight-repeat: repeat; }
 .catalog-row[data-mark] { --highlight-color: #fff; --highlight-ink: #080a0d; --highlight-image: var(--three-marks); --highlight-size: min(52px, 30%) auto; --highlight-position: 6% center, center, 94% center; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(16px, 4vw, 52px); padding-inline: clamp(16px, 4vw, 52px); }
 .catalog-row[data-mark]::before, .catalog-row[data-mark]::after { content: ''; position: static; z-index: auto; width: 100%; height: 56px; background-image: var(--highlight-image); background-size: var(--highlight-size); background-position: var(--highlight-position); background-repeat: no-repeat; opacity: 0; pointer-events: none; transition: opacity 170ms ease; }
 .catalog-row[data-mark]:is(:focus-visible, :active, [data-preview])::before, .catalog-row[data-mark]:is(:focus-visible, :active, [data-preview])::after { opacity: 1; }

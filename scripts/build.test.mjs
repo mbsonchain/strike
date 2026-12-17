@@ -36,7 +36,13 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(html.includes(`<body data-page="${note.slug}" data-note>`), page);
         if (note.scenery) {
           assert.doesNotMatch(html, /name="theme-color"/);
-          assert.ok(html.includes(`src="${note.scenery.image}"`), page);
+          if (note.scenery.pattern) {
+            assert.ok(html.includes(`background-image: url('${note.scenery.pattern}')`), page);
+            assert.ok((await readFile(join(root, 'dist', note.scenery.pattern))).length > 0);
+            assert.ok((await readFile(join(root, 'dist/styles.css'), 'utf8')).includes(note.scenery.pattern));
+          } else {
+            assert.ok(html.includes(`src="${note.scenery.image}"`), page);
+          }
         } else {
           assert.ok(html.includes(`<meta name="theme-color" content="${note.backgroundColor}">`), page);
         }

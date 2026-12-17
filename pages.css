@@ -18,11 +18,9 @@ body[data-note] .sky { display: none; }
   pointer-events: none;
 }
 .note-scenery img { display: block; width: 100%; height: 100%; object-fit: cover; }
-body[data-page="formal"] .note-scenery::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, rgb(48 31 18 / 22%), rgb(48 31 18 / 8%));
+body[data-page="formal"] .note-scenery {
+  background-color: var(--note-color);
+  background-repeat: repeat;
 }
 .note-page {
   position: relative;
@@ -65,7 +63,7 @@ body[data-page="formal"] .note-scenery::after {
 }
 .note-page a:focus-visible { text-decoration: none; outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .note-page .back { font: 26px/1 Arial, sans-serif; }
-body:is([data-page="studios"], [data-page="dopo"]) :is(.note-composition img, .note-signature, .note-page .back) {
+body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.note-composition img, .note-signature, .note-page .back) {
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
 body[data-page="dopo"] { --opening-width: 96%; --continuation-width: 87%; }

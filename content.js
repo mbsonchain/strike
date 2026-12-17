@@ -32,8 +32,8 @@ export const menuPages = [
     },
   },
   {
-    slug: 'formal', title: 'Formal', backgroundColor: '#cbb98f',
-    scenery: { image: '/assets/formal-camo-landscape.jpg', portrait: '/assets/formal-camo-portrait.jpg' },
+    slug: 'formal', title: 'Formal', backgroundColor: '#c8985d',
+    scenery: { pattern: '/assets/formal-street-vegetato-repeat.svg' },
     note: {
       opening: 'FORMAL is a sustainable design label working across art, architecture, fashion, and media,',
       continuation: 'supported by desert FORMAL, a live broadcasting and distribution network.',

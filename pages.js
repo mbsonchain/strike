@@ -6,10 +6,11 @@ const archiveFolders = numbers => `<div class="archive-folders" aria-label="Cata
 
 export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', import.meta.url).pathname) {
   const { opening, continuation, closing } = page.note;
-  const scenery = page.scenery && `<picture class="note-scenery" aria-hidden="true">
-    ${page.scenery.portrait ? `<source media="(orientation: portrait)" srcset="${escapeHtml(page.scenery.portrait)}">` : ''}
-    <img src="${escapeHtml(page.scenery.image)}" alt="" fetchpriority="high">
-  </picture>`;
+  const scenery = page.scenery?.pattern
+    ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
+    : page.scenery && `<picture class="note-scenery" aria-hidden="true">
+        <img src="${escapeHtml(page.scenery.image)}" alt="" fetchpriority="high">
+      </picture>`;
   const flowers = page.slug === 'about'
     ? '<div class="note-flowers" aria-hidden="true"><span></span><span></span><span></span></div>' : '';
   const signature = `<img class="note-signature" src="${assetDirectory}${closing.art}.svg" alt="${escapeHtml(closing.text)}">`;
