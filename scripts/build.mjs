@@ -1,13 +1,24 @@
 import { mkdir, copyFile, cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { basename } from 'node:path';
 import { pages, notFound } from '../content.js';
 import { metadata, site } from '../metadata.js';
 import { entranceMarkup, experienceMarkup, noteMarkup } from '../pages.js';
+import { mobileNote } from './mobile-notes.mjs';
 
 const runtimeFiles = ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css'];
 const noteAssets = (await readdir('assets/notes')).filter(file => file.endsWith('.svg')).sort().map(file => `assets/notes/${file}`);
 const sourceFiles = [...runtimeFiles, 'index.html', 'mobile-preview.html', 'note.html', ...noteAssets];
 const sources = new Map(await Promise.all(sourceFiles.map(async file => [file, await readFile(file, 'utf8')])));
+const mobileAssets = [];
+for (const file of noteAssets) {
+  const mobile = mobileNote(basename(file, '.svg'), sources.get(file));
+  if (mobile) {
+    const variant = file.replace('.svg', '-mobile.svg');
+    sources.set(variant, mobile);
+    mobileAssets.push(variant);
+  }
+}
 const hash = createHash('sha256');
 for (const [file, source] of sources) hash.update(file).update('\0').update(source).update('\0');
 const release = hash.digest('hex').slice(0, 16);
@@ -20,6 +31,10 @@ for (const file of runtimeFiles) {
 }
 await cp('assets', 'dist/assets', { recursive: true });
 await cp('assets/notes', `dist${releasePath}/assets/notes`, { recursive: true });
+for (const file of mobileAssets) {
+  await writeFile(`dist${releasePath}/${file}`, sources.get(file));
+  await writeFile(`dist/${file}`, sources.get(file));
+}
 function versionHtml(html) {
   for (const file of runtimeFiles) html = html.replaceAll(`"/${file}"`, `"${releasePath}/${file}"`);
   return html.replace('<head>', `<head>\n  <meta name="strikeout-release" content="${release}">`);

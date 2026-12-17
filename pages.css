@@ -41,10 +41,10 @@ body[data-page="formal"] .note-scenery {
   min-height: 0;
 }
 .note-drawing { position: relative; }
+.note-drawing picture { display: block; }
 .note-drawing img {
   display: block;
-  max-width: 100cqw;
-  max-height: 100cqh;
+  height: min(100cqh, max(680px, 93cqh), 1080px, 130cqw);
 }
 /* Only the handwritten address is a link. Its bounds scale with the drawing. */
 .note-site { position: absolute; bottom: 0; min-height: 44px; }
@@ -57,15 +57,11 @@ body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.no
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
 body[data-page="about"] { color: #000; }
-/* On compact screens the final line of SUMMER needs clearance from the lower flower. */
-@media (max-width: 860px) and (max-aspect-ratio: 6/5) {
-  body[data-page="about"] .note-drawing img { max-height: 82cqh; }
-}
 .note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); pointer-events: none; overflow: clip; }
-.note-flowers span { position: absolute; aspect-ratio: 583 / 618; background: url('/assets/formal-flower.png') center / contain no-repeat; }
-.note-flowers span:nth-child(1) { width: clamp(54px, 8vw, 111px); top: 7%; right: 10%; transform: rotate(8deg); }
-.note-flowers span:nth-child(2) { width: clamp(66px, 10vw, 139px); top: 61%; left: 5%; transform: rotate(-21deg); }
-.note-flowers span:nth-child(3) { width: clamp(40px, 5.3vw, 72px); bottom: 7%; right: 17%; transform: rotate(-9deg); }
+.note-flowers span { position: absolute; aspect-ratio: 1; background: url('/assets/formal-primary-paper-flower.svg') center / contain no-repeat; }
+.note-flowers span:nth-child(1) { width: clamp(54px, 8.6vw, 136px); top: 7%; right: 10%; transform: rotate(8deg); }
+.note-flowers span:nth-child(2) { width: clamp(66px, 11vw, 170px); top: 61%; left: 5%; transform: rotate(-21deg); }
+.note-flowers span:nth-child(3) { width: clamp(40px, 6vw, 92px); bottom: 7%; right: clamp(1%, 22vw - 175px, 13%); transform: rotate(-9deg); }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 550px) {
   /* The root can scroll to a real middle position. The content and controls stay on one sheet. */
@@ -79,6 +75,19 @@ body[data-page="about"] { color: #000; }
   :root[data-note-bleed]::-webkit-scrollbar { display: none; }
   :root[data-note-bleed] body[data-note] { padding-block: var(--note-bleed); touch-action: pinch-zoom; }
   :root[data-note-bleed] #app { scroll-snap-align: start; }
+  .note-drawing img {
+    height: auto;
+    max-width: min(93cqw, 352px);
+    max-height: 82cqh;
+  }
+  .note-drawing { top: 4cqh; }
+  body[data-page="studios"] .note-drawing { top: 3cqh; }
+  body[data-page="studios"] .note-drawing img { max-height: 93cqh; }
+  body[data-page="about"] .note-drawing { top: 1cqh; }
+  body[data-page="about"] .note-drawing img { max-height: 94cqh; max-width: 93cqw; }
+  body[data-page="service"] .note-site { left: 19%; height: 8%; }
+  body[data-page="dopo"] .note-site { left: 31%; height: 10%; }
+  body[data-page="formal"] .note-site { left: 16.5%; height: 8%; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .note-page {
@@ -91,6 +100,9 @@ body[data-page="about"] { color: #000; }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .note-page { padding-block: max(4px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-bottom)); }
+  .note-drawing { top: 2cqh; }
+  .note-drawing img { max-height: 88cqh; }
+  .note-site { bottom: min(0px, 16% - 44px); }
   .note-flowers span:nth-child(2) { width: 38px; top: auto; bottom: 13%; left: 8%; }
   .note-flowers span:nth-child(1) { width: 40px; }
   .note-flowers span:nth-child(3) { width: 28px; }

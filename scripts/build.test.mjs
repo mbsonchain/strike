@@ -56,6 +56,17 @@ test('every page loads one complete release, and a playback-only update changes 
           assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'),
             await readFile(join(root, 'assets/notes', file), 'utf8'));
         }
+        const mobile = html.match(/<source [^>]*srcset="([^"]+-mobile\.svg)"/)?.[1];
+        if (note.slug === 'studios') {
+          assert.equal(mobile, undefined);
+        } else {
+          const file = (note.art || note.slug) + '-mobile.svg';
+          assert.equal(mobile, noteDir + file);
+          const variant = await readFile(join(root, 'dist', mobile), 'utf8');
+          const original = await readFile(join(root, 'assets/notes', artFiles[0]), 'utf8');
+          assert.ok(variant.includes(original.match(/<path [^>]+>/)[0]), page);
+          assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), variant);
+        }
       } else {
         assets.push('app.js');
       }
