@@ -41,6 +41,8 @@ body[data-page="formal"] .note-scenery {
   min-height: 0;
 }
 .note-drawing { position: relative; }
+.note-drawing picture { display: block; }
+body[data-page="studios"] .note-drawing { top: min(2.2cqh, 24px); }
 .note-drawing img {
   display: block;
   height: min(var(--note-height, 86cqh), 1000px, 115cqw);
@@ -56,6 +58,15 @@ body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.no
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
 body[data-page="about"] { color: #000; --note-height: 90cqh; }
+.about-wordmark {
+  position: absolute;
+  top: 2.4%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font: 900 min(3.6cqh, 40px, 4.6cqw)/1 'articulat-heavy-cf', 'articulat-cf', Arial, Helvetica, sans-serif;
+  letter-spacing: -.045em;
+  padding-right: .045em;
+}
 .note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); max-width: min(132dvh, 1320px); margin-inline: auto; pointer-events: none; overflow: clip; }
 .note-flowers span { position: absolute; aspect-ratio: 1; background: url('/assets/formal-primary-paper-flower.svg') center / contain no-repeat; }
 .note-flowers span:nth-child(1) { width: clamp(54px, min(8.6vw, 12dvh), 128px); top: 7%; right: 10%; transform: rotate(8deg); }
@@ -77,12 +88,16 @@ body[data-page="about"] { color: #000; --note-height: 90cqh; }
   .note-drawing img {
     height: auto;
     max-width: min(88cqw, 332px);
-    max-height: 78cqh;
+    max-height: calc(82cqh * var(--mobile-scale, 1));
   }
+  /* Keep the first line fixed when the address adds 5% to the drawing height. */
   .note-drawing { top: 4cqh; }
+  .note-drawing:has(.note-site) { transform: translateY(2.38%); }
+  body[data-page="formal"] .note-drawing img { --mobile-scale: .95; max-width: min(83.6cqw, 315px); }
   body[data-page="studios"] .note-drawing { top: 3cqh; }
   body[data-page="studios"] .note-drawing img { max-height: 88cqh; }
-  body[data-page="about"] .note-drawing { top: 1cqh; }
+  .about-wordmark { display: none; }
+  body[data-page="about"] .note-drawing { top: min(3.25cqh, 30px); }
   body[data-page="about"] .note-drawing img { max-height: 91cqh; max-width: 88cqw; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
@@ -97,7 +112,7 @@ body[data-page="about"] { color: #000; --note-height: 90cqh; }
 @media (max-height: 550px) and (orientation: landscape) {
   .note-page { padding-block: max(4px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-bottom)); }
   .note-drawing { top: 2cqh; }
-  .note-drawing img { max-height: 88cqh; }
+  .note-drawing img { max-height: calc(88cqh * var(--mobile-scale, 1)); }
   .note-site { bottom: min(0px, 16% - 44px); }
   .note-flowers span:nth-child(2) { width: 38px; top: auto; bottom: 13%; left: 8%; }
   .note-flowers span:nth-child(1) { width: 40px; }

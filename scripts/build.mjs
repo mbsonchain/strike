@@ -8,6 +8,26 @@ const runtimeFiles = ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.
 const noteAssets = (await readdir('assets/notes')).filter(file => file.endsWith('.svg')).sort().map(file => `assets/notes/${file}`);
 const sourceFiles = [...runtimeFiles, 'index.html', 'mobile-preview.html', 'note.html', ...noteAssets];
 const sources = new Map(await Promise.all(sourceFiles.map(async file => [file, await readFile(file, 'utf8')])));
+// Compose alternate layouts from the original strokes without resampling the drawings.
+const layouts = new Map();
+for (const file of noteAssets) {
+  const svg = sources.get(file);
+  if (file === 'assets/notes/about.svg') {
+    // The desktop wordmark uses live type. Level the initials around the list's center.
+    layouts.set('assets/notes/about-desktop.svg', svg
+      .replace(/<path id="strikeout" [^>]+\/>/, '')
+      .replace('id="summer" transform="', 'id="summer" transform="translate(-7 0) rotate(4 327 719.5) '));
+  } else if (svg.includes('id="address"')) {
+    // Add 5% below the text and move the address into that space.
+    const [x, y, w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+    const gap = Math.round(h * .05);
+    layouts.set(file.replace('.svg', '-mobile.svg'), svg
+      .replace(`height="${h}"`, `height="${h + gap}"`)
+      .replace(/viewBox="[^"]+"/, `viewBox="${x} ${y} ${w} ${h + gap}"`)
+      .replace('id="address" transform="', `id="address" transform="translate(0 ${gap}) `));
+  }
+}
+for (const [file, svg] of layouts) sources.set(file, svg);
 const hash = createHash('sha256');
 for (const [file, source] of sources) hash.update(file).update('\0').update(source).update('\0');
 const release = hash.digest('hex').slice(0, 16);
@@ -20,6 +40,10 @@ for (const file of runtimeFiles) {
 }
 await cp('assets', 'dist/assets', { recursive: true });
 await cp('assets/notes', `dist${releasePath}/assets/notes`, { recursive: true });
+for (const [file, svg] of layouts) {
+  await writeFile(`dist${releasePath}/${file}`, svg);
+  await writeFile(`dist/${file}`, svg);
+}
 function versionHtml(html) {
   for (const file of runtimeFiles) html = html.replaceAll(`"/${file}"`, `"${releasePath}/${file}"`);
   return html.replace('<head>', `<head>\n  <meta name="strikeout-release" content="${release}">`);
@@ -30,6 +54,8 @@ await writeFile('dist/mobile-preview.html', versionHtml(sources.get('mobile-prev
 for (const page of [...pages, notFound]) {
   const pageHtml = (page.note
     ? noteTemplate.replaceAll('{{color}}', page.backgroundColor)
+        .replace('{{wordmarkFont}}', page.slug === 'about'
+          ? '<link rel="stylesheet" href="https://use.typekit.net/sji2png.css" media="(min-width: 761px)">' : '')
         .replace('{{theme}}', page.scenery ? '' : `<meta name="theme-color" content="${page.backgroundColor}">`)
         .replace('{{note}}', () => noteMarkup(page, `${releasePath}/assets/notes/`))
     : html.replace('{{content}}', () => {

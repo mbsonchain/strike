@@ -49,15 +49,30 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(html.includes(`style="--note-color: ${note.backgroundColor}"`), page);
         assert.doesNotMatch(html, /<iframe|Coming soon/i);
         assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`]);
-        const file = (note.art || note.slug) + '.svg';
+        const art = note.art || note.slug;
+        const file = art + '.svg';
+        const about = note.slug === 'about';
         const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
-        assert.deepEqual(images, [noteDir + file], page);
-        assert.doesNotMatch(html, /-mobile\.svg/);
+        assert.deepEqual(images, [noteDir + (about ? 'about-desktop.svg' : file)], page);
+        const mobile = html.match(/<source [^>]+srcset="([^"]+)"/)?.[1];
+        assert.equal(mobile, about ? noteDir + file : note.note.site ? noteDir + art + '-mobile.svg' : undefined);
+        assert.equal(html.includes('class="about-wordmark"'), about);
+        assert.equal(html.includes('use.typekit.net/sji2png.css'), about);
         const drawing = await readFile(join(root, 'assets/notes', file), 'utf8');
         assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'), drawing);
         assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), drawing);
-        if (note.note.site) assert.match(drawing, /id="address"/);
-        if (note.slug === 'about') assert.match(drawing, /id="chasing"[\s\S]*id="summer"/);
+        if (mobile) {
+          const layout = await readFile(join(root, 'dist', about ? images[0] : mobile), 'utf8');
+          const paths = svg => [...svg.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
+          assert.deepEqual(paths(layout), paths(drawing).slice(about ? 1 : 0));
+          if (about) {
+            assert.match(drawing, /id="strikeout"/);
+            assert.doesNotMatch(layout, /id="strikeout"/);
+            assert.match(layout, /id="summer" transform="[^"]*rotate\(/);
+          } else {
+            assert.match(layout, /id="address" transform="translate\(0 \d+\)/);
+          }
+        }
       } else {
         assets.push('app.js');
       }

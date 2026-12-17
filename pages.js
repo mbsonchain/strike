@@ -9,12 +9,16 @@ const archiveFolders = numbers => `<div class="archive-folders" aria-label="Cata
 export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', import.meta.url).pathname) {
   const { text, site } = page.note;
   const art = assetDirectory + (page.art || page.slug);
+  const about = page.slug === 'about';
+  const mobile = site || about
+    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${art}${site ? '-mobile' : ''}.svg">` : '';
+  const wordmark = about ? '<span class="about-wordmark" aria-hidden="true">STRIKEOUT</span>' : '';
   const scenery = page.scenery?.pattern
     ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
     : page.scenery && `<picture class="note-scenery" aria-hidden="true">
         <img src="${escapeHtml(page.scenery.image)}" alt="" fetchpriority="high">
       </picture>`;
-  const flowers = page.slug === 'about'
+  const flowers = about
     ? '<div class="note-flowers" aria-hidden="true"><span></span><span></span><span></span></div>' : '';
   const link = site ? `<a class="note-site" href="https://${escapeHtml(site)}/" target="_blank" rel="noopener"><span class="sr-only">${escapeHtml(site)} (opens in a new tab)</span></a>` : '';
   return `${scenery || ''}<section class="note-page" aria-labelledby="page-title">
@@ -22,7 +26,8 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
     ${flowers}
     <div class="note-composition">
       <div class="note-drawing">
-        <img src="${art}.svg" alt="${escapeHtml(text)}">
+        <picture>${mobile}<img src="${art}${about ? '-desktop' : ''}.svg" alt="${escapeHtml(text)}"></picture>
+        ${wordmark}
         ${link}
       </div>
     </div>
