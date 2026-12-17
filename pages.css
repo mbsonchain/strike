@@ -41,27 +41,26 @@ body[data-page="formal"] .note-scenery {
   min-height: 0;
 }
 .note-drawing { position: relative; }
-.note-drawing picture { display: block; }
 .note-drawing img {
   display: block;
-  height: min(100cqh, max(680px, 93cqh), 1080px, 130cqw);
+  height: min(var(--note-height, 86cqh), 1000px, 115cqw);
 }
 /* Only the handwritten address is a link. Its bounds scale with the drawing. */
 .note-site { position: absolute; bottom: 0; min-height: 44px; }
-body[data-page="service"] .note-site { left: 12%; width: 61%; height: 7%; }
-body[data-page="dopo"] .note-site { left: 26%; width: 38%; height: 9%; }
-body[data-page="formal"] .note-site { left: 18%; width: 67%; height: 7%; }
+body[data-page="service"] .note-site { left: 19%; width: 61%; height: 8%; }
+body[data-page="dopo"] .note-site { left: 31%; width: 38%; height: 10%; }
+body[data-page="formal"] .note-site { left: 16.5%; width: 67%; height: 8%; }
 .note-page a:focus-visible { text-decoration: none; outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .note-page .back { font: 26px/1 Arial, sans-serif; }
 body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.note-drawing img, .note-page .back) {
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
-body[data-page="about"] { color: #000; }
-.note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); pointer-events: none; overflow: clip; }
+body[data-page="about"] { color: #000; --note-height: 90cqh; }
+.note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); max-width: min(132dvh, 1320px); margin-inline: auto; pointer-events: none; overflow: clip; }
 .note-flowers span { position: absolute; aspect-ratio: 1; background: url('/assets/formal-primary-paper-flower.svg') center / contain no-repeat; }
-.note-flowers span:nth-child(1) { width: clamp(54px, 8.6vw, 136px); top: 7%; right: 10%; transform: rotate(8deg); }
-.note-flowers span:nth-child(2) { width: clamp(66px, 11vw, 170px); top: 61%; left: 5%; transform: rotate(-21deg); }
-.note-flowers span:nth-child(3) { width: clamp(40px, 6vw, 92px); bottom: 7%; right: clamp(1%, 22vw - 175px, 13%); transform: rotate(-9deg); }
+.note-flowers span:nth-child(1) { width: clamp(54px, min(8.6vw, 12dvh), 128px); top: 7%; right: 10%; transform: rotate(8deg); }
+.note-flowers span:nth-child(2) { width: clamp(66px, min(11vw, 15dvh), 156px); top: 61%; left: 5%; transform: rotate(-21deg); }
+.note-flowers span:nth-child(3) { width: clamp(40px, min(6vw, 8dvh), 86px); bottom: 7%; right: clamp(1%, 22vw - 175px, 13%); transform: rotate(-9deg); }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 550px) {
   /* The root can scroll to a real middle position. The content and controls stay on one sheet. */
@@ -77,17 +76,14 @@ body[data-page="about"] { color: #000; }
   :root[data-note-bleed] #app { scroll-snap-align: start; }
   .note-drawing img {
     height: auto;
-    max-width: min(93cqw, 352px);
-    max-height: 82cqh;
+    max-width: min(88cqw, 332px);
+    max-height: 78cqh;
   }
   .note-drawing { top: 4cqh; }
   body[data-page="studios"] .note-drawing { top: 3cqh; }
-  body[data-page="studios"] .note-drawing img { max-height: 93cqh; }
+  body[data-page="studios"] .note-drawing img { max-height: 88cqh; }
   body[data-page="about"] .note-drawing { top: 1cqh; }
-  body[data-page="about"] .note-drawing img { max-height: 94cqh; max-width: 93cqw; }
-  body[data-page="service"] .note-site { left: 19%; height: 8%; }
-  body[data-page="dopo"] .note-site { left: 31%; height: 10%; }
-  body[data-page="formal"] .note-site { left: 16.5%; height: 8%; }
+  body[data-page="about"] .note-drawing img { max-height: 91cqh; max-width: 88cqw; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .note-page {

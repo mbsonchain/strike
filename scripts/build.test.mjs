@@ -49,24 +49,15 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(html.includes(`style="--note-color: ${note.backgroundColor}"`), page);
         assert.doesNotMatch(html, /<iframe|Coming soon/i);
         assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`]);
-        const artFiles = [`${note.art || note.slug}.svg`];
+        const file = (note.art || note.slug) + '.svg';
         const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
-        assert.deepEqual(images, artFiles.map(file => noteDir + file), page);
-        for (const file of artFiles) {
-          assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'),
-            await readFile(join(root, 'assets/notes', file), 'utf8'));
-        }
-        const mobile = html.match(/<source [^>]*srcset="([^"]+-mobile\.svg)"/)?.[1];
-        if (note.slug === 'studios') {
-          assert.equal(mobile, undefined);
-        } else {
-          const file = (note.art || note.slug) + '-mobile.svg';
-          assert.equal(mobile, noteDir + file);
-          const variant = await readFile(join(root, 'dist', mobile), 'utf8');
-          const original = await readFile(join(root, 'assets/notes', artFiles[0]), 'utf8');
-          assert.ok(variant.includes(original.match(/<path [^>]+>/)[0]), page);
-          assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), variant);
-        }
+        assert.deepEqual(images, [noteDir + file], page);
+        assert.doesNotMatch(html, /-mobile\.svg/);
+        const drawing = await readFile(join(root, 'assets/notes', file), 'utf8');
+        assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'), drawing);
+        assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), drawing);
+        if (note.note.site) assert.match(drawing, /id="address"/);
+        if (note.slug === 'about') assert.match(drawing, /id="chasing"[\s\S]*id="summer"/);
       } else {
         assets.push('app.js');
       }

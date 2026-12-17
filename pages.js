@@ -9,8 +9,6 @@ const archiveFolders = numbers => `<div class="archive-folders" aria-label="Cata
 export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', import.meta.url).pathname) {
   const { text, site } = page.note;
   const art = assetDirectory + (page.art || page.slug);
-  const mobile = site || page.slug === 'about'
-    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${art}-mobile.svg">` : '';
   const scenery = page.scenery?.pattern
     ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
     : page.scenery && `<picture class="note-scenery" aria-hidden="true">
@@ -24,7 +22,7 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
     ${flowers}
     <div class="note-composition">
       <div class="note-drawing">
-        <picture>${mobile}<img src="${art}.svg" alt="${escapeHtml(text)}"></picture>
+        <img src="${art}.svg" alt="${escapeHtml(text)}">
         ${link}
       </div>
     </div>
