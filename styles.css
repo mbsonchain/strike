@@ -68,6 +68,7 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
 .catalog-row[data-mark="service"]::before,
 .catalog-row[data-mark="service"]::after { transition: none; }
 .controls { flex-shrink: 0; display: flex; justify-content: center; align-items: center; min-height: 44px; }
+.film-credit { display: none; pointer-events: none; fill: currentColor; }
 .view-switch { width: 64px; height: 44px; border: 0; border-radius: 0; background: transparent; padding: 0 5px; position: relative; }
 .view-switch::before { content: ''; position: absolute; inset: 5px 0; border: 2px solid #080a0d; pointer-events: none; }
 .view-switch:focus-visible::after { content: ''; position: absolute; bottom: 0; left: 18px; width: 28px; height: 3px; background: currentColor; }
@@ -97,6 +98,14 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
   .catalog-row:hover::before, .catalog-row[data-mark]:hover::after { opacity: 1; }
   .experience[data-view="video"] .catalog-panel { display: none; }
   .experience[data-view="catalog"] .film-panel { display: none; }
+}
+@media (min-width: 761px) and (hover: hover) {
+  .experience > .controls { gap: clamp(16px, 2.2vw, 32px); }
+  .experience:has(.film-sound[aria-pressed="true"]) > .controls .film-credit {
+    display: block;
+    width: min(42vw, calc(50% - 70px), 610px);
+    height: auto;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
