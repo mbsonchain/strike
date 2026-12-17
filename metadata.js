@@ -6,7 +6,7 @@ const image = site + '/assets/strikeout-s.png';
 
 // Build and client-side navigation must produce the same tab, search and sharing fields.
 export function metadata(page) {
-  const title = page.slug === 'home' ? 'STRIKEOUT' : page.title + ' — STRIKEOUT';
+  const title = page.slug === 'home' ? 'STRIKEOUT' : page.title + ' - STRIKEOUT';
   const tags = [
     '<title>' + escapeHtml(title) + '</title>',
     '<meta name="robots" content="' + (page === notFound ? 'noindex' : 'index, follow') + '">',

@@ -74,9 +74,9 @@ test('every page loads one complete release, and a playback-only update changes 
     return release;
   }
   const first = await build();
-  for (const [slug, title] of [['service', 'Service'], ['catalog', 'Catalog']]) {
+  for (const [slug, title] of [['studios', 'Studios'], ['service', 'Service'], ['catalog', 'Catalog']]) {
     const html = await readFile(join(root, 'dist', `${slug}.html`), 'utf8');
-    assert.ok(html.includes(`<title>${title} — STRIKEOUT</title>`));
+    assert.ok(html.includes(`<title>${title} - STRIKEOUT</title>`));
     assert.ok(html.includes(`<body data-page="${slug}"`), 'the page theme is available before JavaScript runs');
   }
   const sitemap = await readFile(join(root, 'dist/sitemap.xml'), 'utf8');
