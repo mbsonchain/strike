@@ -4,7 +4,7 @@ A static site using the original Strikeout sky photograph, S artwork and Articul
 
 ## Experience
 
-- The homepage at `/home` opens with the stationary S. Clicking it opens the film, which automatically starts muted. Direct `/ghosts` visits also autoplay. The menu is at `/catalog`. Old `/#video` and `/#catalog` links still work. The small S returns to the entrance.
+- The homepage at `/` opens with the stationary S. Old `/home` bookmarks open the same page and the browser restores the root URL. Clicking the S opens the film, which automatically starts muted. Direct `/ghosts` visits also autoplay. The menu is at `/catalog`. Old `/#video` and `/#catalog` links still work. The small S returns to the entrance.
 - The native 1080p MP4 plays inline and loops. If the browser blocks autoplay, tapping the film starts playback. Otherwise, tapping the film toggles sound. Clicking the surrounding page and pressing desktop Space toggle sound independently of playback. Links and other controls retain their normal actions.
 - Desktop has a wordless film/catalog switch. Switching views or moving between the film and catalog in browser history preserves the video, its playback position and its sound setting. Playback continues in the catalog view. Opening a separate subpage or returning to the entrance releases the player.
 - Mobile shows the logo, horizontal film and five catalog links together, with no view switch. Content is centered and stationary. The sky extends half a large viewport above and below the content, with a blue fallback; scrolling is locked while pinch zoom remains available. Compact screens use smaller spacing and film sizing.

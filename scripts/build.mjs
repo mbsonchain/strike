@@ -2,7 +2,7 @@ import { mkdir, copyFile, cp, readdir, readFile, writeFile } from 'node:fs/promi
 import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 import { pages, notFound } from '../content.js';
-import { metadata, site } from '../metadata.js';
+import { metadata, pageUrl, site } from '../metadata.js';
 import { entranceMarkup, experienceMarkup, noteMarkup } from '../pages.js';
 import { mobileNote } from './mobile-notes.mjs';
 
@@ -58,7 +58,7 @@ for (const page of [...pages, notFound]) {
   await writeFile(`dist/${page.slug}.html`, pageHtml);
   if (page.slug === 'home') await writeFile('dist/index.html', pageHtml);
 }
-const urls = pages.map(page => `  <url><loc>${site}/${page.slug}</loc></url>`).join('\n');
+const urls = pages.map(page => `  <url><loc>${pageUrl(page)}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls}

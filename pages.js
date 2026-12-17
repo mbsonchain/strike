@@ -18,7 +18,7 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
       </picture>`;
   const flowers = page.slug === 'about'
     ? '<div class="note-flowers" aria-hidden="true"><span></span><span></span><span></span></div>' : '';
-  const link = site ? `<a class="note-site" href="https://${escapeHtml(site)}/${page.slug === 'formal' ? 'home' : ''}" target="_blank" rel="noopener"><span class="sr-only">${escapeHtml(site)} (opens in a new tab)</span></a>` : '';
+  const link = site ? `<a class="note-site" href="https://${escapeHtml(site)}/" target="_blank" rel="noopener"><span class="sr-only">${escapeHtml(site)} (opens in a new tab)</span></a>` : '';
   return `${scenery || ''}<section class="note-page" aria-labelledby="page-title">
     <h1 id="page-title" class="sr-only" tabindex="-1">${escapeHtml(page.title)}</h1>
     ${flowers}
@@ -51,7 +51,7 @@ export function pageMarkup(page, logo, isMobile = false) {
 }
 
 const markAttribute = page => page?.mark ? ` data-mark="${escapeHtml(page.mark)}"` : '';
-export const logoMarkup = '<div class="masthead"><a class="site-logo" href="/home" aria-label="Strikeout entrance"><img src="/assets/strikeout-s.png" alt="Strikeout" width="480" height="445"></a></div>';
+export const logoMarkup = '<div class="masthead"><a class="site-logo" href="/" aria-label="Strikeout entrance"><img src="/assets/strikeout-s.png" alt="Strikeout" width="480" height="445"></a></div>';
 
 export const entranceMarkup = '<section class="entrance" aria-label="STRIKEOUT"><h1 class="sr-only">STRIKEOUT</h1><a class="enter" href="/ghosts" aria-label="Enter STRIKEOUT"><img src="/assets/strikeout-s.png" alt="Strikeout S" width="480" height="445"></a></section>';
 

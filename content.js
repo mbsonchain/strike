@@ -46,10 +46,10 @@ export const menuPages = [
 export const description = 'An independent holding company based in Milan, IT.';
 export const pages = [
   { slug: 'home', title: 'STRIKEOUT' },
-  { slug: 'ghosts', title: 'Ghost Town', view: 'video' },
+  { slug: 'ghosts', title: 'Ghost Town', view: 'video', description: 'A short film by Matteo Alessandro Salvadei.' },
   { slug: 'catalog', title: 'Catalog', view: 'catalog' },
   ...menuPages,
-  { slug: 'network', title: 'Network' },
+  { slug: 'network', title: 'Network', description: 'Enter the desert FORMAL network.' },
 ];
 
 export const notFound = { slug: '404', title: 'Not found' };

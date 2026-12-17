@@ -13,6 +13,7 @@ test('local previews never load the hosted film and serve only requested local b
   await mkdir(join(root, 'dist', 'releases', 'test'), { recursive: true });
   const content = `export const film = { url: '${film.url}' };`;
   await writeFile(join(root, 'dist', 'content.js'), content);
+  for (const file of ['index.html', 'home.html']) await writeFile(join(root, 'dist', file), 'Entrance');
   // Old release files must stay local even if content.js changes while the server runs.
   const oldUrl = 'https://previous-host.example/film.mp4';
   await writeFile(join(root, 'dist', 'releases', 'test', 'content.js'), `export const film = { url: '${oldUrl}' };`);
@@ -31,11 +32,14 @@ test('local previews never load the hosted film and serve only requested local b
       if (url) resolve(url);
     });
   });
-  for (const [source, destination] of [['/', '/home'], ['/ssc', '/service']]) {
-    const response = await fetch(origin + source + '?ref=test', { redirect: 'manual' });
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get('location'), destination + '?ref=test');
+  for (const path of ['/', '/home']) {
+    const response = await fetch(origin + path + '?ref=test', { redirect: 'error' });
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), 'Entrance');
   }
+  const redirect = await fetch(origin + '/ssc?ref=test', { redirect: 'manual' });
+  assert.equal(redirect.status, 308);
+  assert.equal(redirect.headers.get('location'), '/service?ref=test');
   for (const path of ['/content.js', '/releases/test/content.js']) {
     const source = await (await fetch(origin + path)).text();
     assert.ok(source.includes('/__local-film.mp4'));

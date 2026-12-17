@@ -5,7 +5,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/", "destination": "/home", "permanent": true },
     { "source": "/ssc", "destination": "/service", "permanent": true }
   ],
   "headers": [

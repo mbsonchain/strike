@@ -1,8 +1,12 @@
-import { description, notFound } from './content.js';
+import { description as siteDescription, notFound } from './content.js';
 import { escapeHtml } from './pages.js';
 
 export const site = 'https://www.strikeout.us';
 const image = site + '/assets/strikeout-s.png';
+
+export function pageUrl(page) {
+  return site + '/' + (page.slug === 'home' ? '' : page.slug);
+}
 
 // Build and client-side navigation must produce the same tab, search and sharing fields.
 export function metadata(page) {
@@ -12,7 +16,8 @@ export function metadata(page) {
     '<meta name="robots" content="' + (page === notFound ? 'noindex' : 'index, follow') + '">',
   ];
   if (page !== notFound) {
-    const url = site + '/' + page.slug;
+    const url = pageUrl(page);
+    const description = page.description ?? siteDescription;
     tags.push('<link rel="canonical" href="' + url + '">');
     const fields = {
       description,

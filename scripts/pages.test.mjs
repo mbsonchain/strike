@@ -8,7 +8,7 @@ test('only the three handwritten web addresses are links and they work in the st
   for (const page of menuPages) {
     const html = pageMarkup(page, '');
     const links = [...html.matchAll(/<a class="note-site" href="([^"]+)" target="_blank" rel="noopener"><span class="sr-only">([^ ]+) \(opens in a new tab\)<\/span><\/a>/g)];
-    assert.deepEqual(links.map(m => [m[1], m[2]]), domains[page.slug] ? [[`https://${domains[page.slug]}/${page.slug === 'formal' ? 'home' : ''}`, domains[page.slug]]] : []);
+    assert.deepEqual(links.map(m => [m[1], m[2]]), domains[page.slug] ? [[`https://${domains[page.slug]}/`, domains[page.slug]]] : []);
     assert.equal((html.match(/<img [^>]+\.svg"/g) || []).length, 1, page.slug);
     assert.match(html, /href="\/catalog"/);
   }

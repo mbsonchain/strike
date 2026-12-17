@@ -19,10 +19,13 @@ function navigate(path) {
 
 function currentPage() {
   let slug = location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
-  // Redirects retain fragments. Only the browser sees old /#video and /#catalog links.
+  // Only the browser sees the old /#video and /#catalog links.
   if (slug === 'home' && ['#video', '#catalog'].includes(location.hash)) {
     slug = location.hash === '#video' ? 'ghosts' : 'catalog';
     history.replaceState(history.state, '', '/' + slug + location.search);
+  } else if (slug === 'home' && location.pathname !== '/') {
+    // A server redirect could loop for browsers that cached the old / to /home redirect.
+    history.replaceState(history.state, '', '/' + location.search + location.hash);
   }
   return pages.find(item => item.slug === slug) || notFound;
 }

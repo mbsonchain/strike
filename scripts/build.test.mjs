@@ -94,18 +94,30 @@ test('every page loads one complete release, and a playback-only update changes 
   assert.match(await readFile(join(root, 'dist/robots.txt'), 'utf8'), /Sitemap: https:\/\/www.strikeout.us\/sitemap.xml/);
   const routes = ['home', 'ghosts', 'catalog', 'studios', 'service', 'dopo', 'formal', 'about', 'network'];
   assert.equal(sitemap.match(/<loc>/g).length, routes.length);
+  assert.doesNotMatch(sitemap, /\/home/);
+  const descriptions = {
+    ghosts: 'A short film by Matteo Alessandro Salvadei.',
+    network: 'Enter the desert FORMAL network.',
+  };
   for (const slug of routes) {
     const html = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
-    const url = 'https://www.strikeout.us/' + slug;
+    const url = 'https://www.strikeout.us/' + (slug === 'home' ? '' : slug);
     assert.ok(sitemap.includes(`<loc>${url}</loc>`));
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
     assert.ok(html.includes(`<meta property="og:url" content="${url}">`));
     assert.match(html, /<meta name="robots" content="index, follow">/);
-    assert.match(html, /<meta name="description" content="An independent holding company based in Milan, IT\.">/);
+    const description = descriptions[slug] ?? 'An independent holding company based in Milan, IT.';
+    for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+      assert.ok(html.includes(`<meta ${field} content="${description}">`), slug);
+    }
+    assert.doesNotMatch(html, /href="[^"]*\/home"/);
     assert.match(html, /<meta property="og:image" content="https:\/\/www.strikeout.us\/assets\/strikeout-s.png">/);
     assert.doesNotMatch(html, /noindex|nofollow|{{/);
   }
-  assert.match(await readFile(join(root, 'dist/home.html'), 'utf8'), /href="\/ghosts"/);
+  const home = await readFile(join(root, 'dist/index.html'), 'utf8');
+  assert.equal(await readFile(join(root, 'dist/home.html'), 'utf8'), home);
+  assert.match(home, /href="\/ghosts"/);
+  assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /class="site-logo" href="\/"/);
   assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /data-view="video"/);
   assert.match(await readFile(join(root, 'dist/catalog.html'), 'utf8'), /data-view="catalog"/);
   assert.equal(await build(), first, 'unchanged builds keep the same addresses');
