@@ -27,3 +27,11 @@ body { position: relative; height: auto; padding-block: var(--sky-bleed); overfl
   .catalog-row { min-height: 44px; font-size: clamp(24px, 7vw, 36px); }
   .film-panel { max-width: min(100%, calc((100dvh - 340px) * 16 / 9)); }
 }
+
+/* Preserve the sky, scroll target and handwritten pages' back arrows. */
+@media (max-width: 760px) and (min-height: 501px) {
+  :root[data-instagram] :is(.enter, .experience, .note-composition) {
+    position: relative;
+    top: max(-12px, -1.6svh);
+  }
+}
