@@ -40,6 +40,12 @@ for (const file of noteAssets) {
   }
 }
 for (const [file, svg] of layouts) sources.set(file, svg);
+// Ship the exact responsive drawings in their own page. A tab can outlive a deployment.
+function drawingUrl(file) {
+  const svg = sources.get('assets/notes/' + file);
+  if (!svg) throw new Error(`Missing drawing: ${file}`);
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
+}
 const hash = createHash('sha256');
 for (const [file, source] of sources) hash.update(file).update('\0').update(source).update('\0');
 const release = hash.digest('hex').slice(0, 16);
@@ -68,7 +74,7 @@ for (const page of [...pages, notFound]) {
     ? noteTemplate.replaceAll('{{color}}', page.backgroundColor)
         .replace('{{wordmarkFont}}', '')
         .replace('{{theme}}', page.scenery ? '' : `<meta name="theme-color" content="${page.backgroundColor}">`)
-        .replace('{{note}}', () => noteMarkup(page, `${releasePath}/assets/notes/`))
+        .replace('{{note}}', () => noteMarkup(page, drawingUrl))
     : html.replace('{{content}}', () => {
         if (page.slug === 'home') return entranceMarkup;
         if (page.view) return experienceMarkup(page.view);
