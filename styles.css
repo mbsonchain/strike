@@ -83,8 +83,8 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
 .no-script { display: grid; place-content: center; min-height: 100svh; text-align: center; line-height: 2; }
 @keyframes arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (min-width: 761px) {
-  .experience { padding-inline: 0; }
-  .experience[data-view="video"] { height: 100dvh; gap: clamp(8px, 1.5dvh, 16px); }
+  .experience { padding-inline: 0; --film-gap: clamp(8px, 1.5dvh, 16px); }
+  .experience[data-view="video"] { height: 100dvh; gap: var(--film-gap); }
   .experience[data-view="video"] .stage {
     container-type: size;
     min-height: 8rem;
@@ -100,10 +100,16 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
   .experience[data-view="catalog"] .film-panel { display: none; }
 }
 @media (min-width: 761px) and (hover: hover) {
-  .experience > .controls { gap: clamp(16px, 2.2vw, 32px); }
+  .experience > .controls {
+    /* Match the film's 16:9 frame after the masthead, controls and vertical gaps. */
+    --stage-height: max(8rem, 100dvh - 64px - 44px - 2 * (var(--edge) + var(--film-gap)));
+    --credit-gap: clamp(12px, 1.8vw, 26px);
+    gap: var(--credit-gap);
+  }
   .experience:has(.film-sound[aria-pressed="true"]) > .controls .film-credit {
     display: block;
-    width: min(42vw, calc(50% - 70px), 610px);
+    /* Each line leaves half the switch, its gap and an 8px inset. */
+    width: min(38vw, 510px, var(--stage-height) * 8 / 9 - 40px - var(--credit-gap));
     height: auto;
   }
 }
