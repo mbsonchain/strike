@@ -6,12 +6,13 @@ const back = '<nav class="controls" aria-label="Page navigation"><a class="back"
 const frameUrl = 'https://desertformal.com/embed/network';
 const archiveFolders = numbers => `<div class="archive-folders" aria-label="Catalog archives ${numbers[0]}–${numbers.at(-1)}">${numbers.map(n => `<details class="archive-folder"><summary><span class="folder-shape" aria-hidden="true"></span><span>Archive ${String(n).padStart(2, '0')}</span></summary><p>Nothing archived yet.</p></details>`).join('')}</div>`;
 
-export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', import.meta.url).pathname) {
+export function noteMarkup(page, drawingUrl) {
   const { text, site } = page.note;
-  const art = assetDirectory + (page.art || page.slug);
+  const art = page.art || page.slug;
   const about = page.slug === 'about';
   const mobile = site || about
-    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${art}-mobile.svg">` : '';
+    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${drawingUrl(art + '-mobile.svg')}">` : '';
+  const desktop = drawingUrl(about ? 'about-desktop.svg' : art + '.svg');
   const wordmark = about ? '<a class="about-wordmark" href="/" aria-label="STRIKEOUT home"></a>' : '';
   const scenery = page.scenery?.pattern
     ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
@@ -26,7 +27,7 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
     ${flowers}
     <div class="note-composition">
       <div class="note-drawing">
-        <picture>${mobile}<img src="${art}${about ? '-desktop' : ''}.svg" alt="${escapeHtml(text)}"></picture>
+        <picture>${mobile}<img src="${desktop}" alt="${escapeHtml(text)}"></picture>
         ${wordmark}
         ${link}
       </div>
@@ -36,7 +37,6 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
 }
 
 export function pageMarkup(page, logo, isMobile = false) {
-  if (page.note) return noteMarkup(page);
   if (page.slug === 'network') {
     if (isMobile) {
       return `<section class="detail catalog-unavailable" aria-labelledby="page-title">${logo}
