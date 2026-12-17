@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {pageMarkup} from '../pages.js';
 import {menuPages} from '../content.js';
 
-test('only the three handwritten web addresses are links and they work in the static markup', () => {
+test('the three handwritten web addresses and About home link work in the static markup', () => {
   const domains = {service: 'studentservicecorp.org', dopo: 'getdopo.com', formal: 'desertformal.com'};
   for (const page of menuPages) {
     const html = pageMarkup(page, '');
@@ -11,6 +11,7 @@ test('only the three handwritten web addresses are links and they work in the st
     assert.deepEqual(links.map(m => [m[1], m[2]]), domains[page.slug] ? [[`https://${domains[page.slug]}/`, domains[page.slug]]] : []);
     assert.equal((html.match(/<img [^>]+\.svg"/g) || []).length, 1, page.slug);
     assert.match(html, /href="\/catalog"/);
+    assert.equal(html.includes('<a class="about-wordmark" href="/" aria-label="STRIKEOUT home">'), page.slug === 'about');
   }
 });
 

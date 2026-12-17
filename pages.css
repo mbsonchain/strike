@@ -43,11 +43,12 @@ body[data-page="formal"] .note-scenery {
 .note-drawing { position: relative; }
 .note-drawing picture { display: block; }
 body[data-page="studios"] .note-drawing { top: min(2.2cqh, 24px); }
+:where(body[data-page="service"]) .note-drawing { --note-scale: .965; top: min(1.25cqh, 15px); }
 .note-drawing img {
   display: block;
-  height: min(var(--note-height, 86cqh), 1000px, 115cqw);
+  height: calc(min(var(--note-height, 86cqh), 1000px, 115cqw) * var(--note-scale, 1));
 }
-/* Only the handwritten address is a link. Its bounds scale with the drawing. */
+/* Link bounds follow the handwritten addresses and title. */
 .note-site { position: absolute; bottom: 0; min-height: 44px; }
 body[data-page="service"] .note-site { left: 19%; width: 61%; height: 8%; }
 body[data-page="dopo"] .note-site { left: 31%; width: 38%; height: 10%; }
@@ -58,14 +59,22 @@ body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.no
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
 body[data-page="about"] { color: #000; --note-height: 90cqh; }
+/* The 22 extra units below SUMMER extend the original 811-unit sheet. */
+body[data-page="about"] .note-drawing {
+  --note-scale: calc(833 / 811);
+  top: min(1.15cqh, 14px);
+  transform: translateY(1.32%);
+}
 .about-wordmark {
   position: absolute;
-  top: 2.4%;
-  left: 50%;
+  /* Keep the tap target above the second line on short landscape screens. */
+  top: min(2.33%, 8% - 23px);
+  left: 40.25%;
+  width: 31%;
+  height: 4%;
+  min-width: 48px;
+  min-height: 44px;
   transform: translate(-50%, -50%);
-  font: 900 min(3.6cqh, 40px, 4.6cqw)/1 'articulat-heavy-cf', 'articulat-cf', Arial, Helvetica, sans-serif;
-  letter-spacing: -.045em;
-  padding-right: .045em;
 }
 .note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); max-width: min(132dvh, 1320px); margin-inline: auto; pointer-events: none; overflow: clip; }
 .note-flowers span { position: absolute; aspect-ratio: 1; background: url('/assets/formal-primary-paper-flower.svg') center / contain no-repeat; }
@@ -95,10 +104,12 @@ body[data-page="about"] { color: #000; --note-height: 90cqh; }
   .note-drawing:has(.note-site) { transform: translateY(2.38%); }
   body[data-page="formal"] .note-drawing img { --mobile-scale: .95; max-width: min(83.6cqw, 315px); }
   body[data-page="studios"] .note-drawing { top: 3cqh; }
-  body[data-page="studios"] .note-drawing img { max-height: 88cqh; }
-  .about-wordmark { display: none; }
-  body[data-page="about"] .note-drawing { top: min(3.25cqh, 30px); }
-  body[data-page="about"] .note-drawing img { max-height: 91cqh; max-width: 88cqw; }
+  body[data-page="studios"] .note-drawing img { max-height: 83.6cqh; max-width: min(83.6cqw, 315px); }
+  body[data-page="about"] .note-drawing {
+    top: min(3.25cqh, 30px);
+    transform: translateY(min(1.32%, 46.75cqh - 50%));
+  }
+  body[data-page="about"] .note-drawing img { max-height: 92cqh; max-width: 88cqw; }
 }
 @media (max-width: 760px) and (orientation: portrait) {
   .note-page {
@@ -117,6 +128,10 @@ body[data-page="about"] { color: #000; --note-height: 90cqh; }
   .note-flowers span:nth-child(2) { width: 38px; top: auto; bottom: 13%; left: 8%; }
   .note-flowers span:nth-child(1) { width: 40px; }
   .note-flowers span:nth-child(3) { width: 28px; }
+}
+
+@media (max-height: 360px) {
+  body[data-page="about"] .note-drawing img { max-height: calc(100cqh - 42px); }
 }
 
 .detail h1.sr-only { margin: 0; }

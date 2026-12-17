@@ -55,20 +55,19 @@ test('every page loads one complete release, and a playback-only update changes 
         const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
         assert.deepEqual(images, [noteDir + (about ? 'about-desktop.svg' : file)], page);
         const mobile = html.match(/<source [^>]+srcset="([^"]+)"/)?.[1];
-        assert.equal(mobile, about ? noteDir + file : note.note.site ? noteDir + art + '-mobile.svg' : undefined);
-        assert.equal(html.includes('class="about-wordmark"'), about);
-        assert.equal(html.includes('use.typekit.net/sji2png.css'), about);
+        assert.equal(mobile, about || note.note.site ? noteDir + art + '-mobile.svg' : undefined);
+        assert.equal(html.includes('class="about-wordmark" href="/" aria-label="STRIKEOUT home"'), about);
         const drawing = await readFile(join(root, 'assets/notes', file), 'utf8');
         assert.equal(await readFile(join(root, 'dist', noteDir, file), 'utf8'), drawing);
         assert.equal(await readFile(join(root, 'dist/assets/notes', file), 'utf8'), drawing);
-        if (mobile) {
-          const layout = await readFile(join(root, 'dist', about ? images[0] : mobile), 'utf8');
+        for (const variant of about ? [images[0], mobile] : mobile ? [mobile] : []) {
+          const layout = await readFile(join(root, 'dist', variant), 'utf8');
           const paths = svg => [...svg.matchAll(/ d="([^"]+)"/g)].map(m => m[1]);
-          assert.deepEqual(paths(layout), paths(drawing).slice(about ? 1 : 0));
+          assert.deepEqual(paths(layout), paths(drawing));
           if (about) {
-            assert.match(drawing, /id="strikeout"/);
-            assert.doesNotMatch(layout, /id="strikeout"/);
-            assert.match(layout, /id="summer" transform="[^"]*rotate\(/);
+            assert.match(layout, /id="strikeout"/);
+            assert.match(layout, /id="summer" transform="translate\(-?\d+ 22\)/);
+            assert.equal(/id="summer" transform="[^"]*rotate\(/.test(layout), variant !== mobile);
           } else {
             assert.match(layout, /id="address" transform="translate\(0 \d+\)/);
           }

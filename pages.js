@@ -11,8 +11,8 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
   const art = assetDirectory + (page.art || page.slug);
   const about = page.slug === 'about';
   const mobile = site || about
-    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${art}${site ? '-mobile' : ''}.svg">` : '';
-  const wordmark = about ? '<span class="about-wordmark" aria-hidden="true">STRIKEOUT</span>' : '';
+    ? `<source media="(max-width: 760px), (pointer: coarse) and (max-height: 550px)" srcset="${art}-mobile.svg">` : '';
+  const wordmark = about ? '<a class="about-wordmark" href="/" aria-label="STRIKEOUT home"></a>' : '';
   const scenery = page.scenery?.pattern
     ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
     : page.scenery && `<picture class="note-scenery" aria-hidden="true">

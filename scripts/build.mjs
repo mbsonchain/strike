@@ -13,10 +13,17 @@ const layouts = new Map();
 for (const file of noteAssets) {
   const svg = sources.get(file);
   if (file === 'assets/notes/about.svg') {
-    // The desktop wordmark uses live type. Level the initials around the list's center.
-    layouts.set('assets/notes/about-desktop.svg', svg
-      .replace(/<path id="strikeout" [^>]+\/>/, '')
-      .replace('id="summer" transform="', 'id="summer" transform="translate(-7 0) rotate(4 327 719.5) '));
+    // Keep the original handwriting. Extend the sheet beneath the list so no ink is cropped.
+    const [x, y, w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
+    const gap = 22;
+    const sheet = svg
+      .replace(`height="${h}"`, `height="${h + gap}"`)
+      .replace(/viewBox="[^"]+"/, `viewBox="${x} ${y} ${w} ${h + gap}"`);
+    const summer = 'id="summer" transform="';
+    layouts.set('assets/notes/about-mobile.svg', sheet
+      .replace(summer, `${summer}translate(0 ${gap}) `));
+    layouts.set('assets/notes/about-desktop.svg', sheet
+      .replace(summer, `${summer}translate(-7 ${gap}) rotate(4 327 719.5) `));
   } else if (svg.includes('id="address"')) {
     // Add 5% below the text and move the address into that space.
     const [x, y, w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
@@ -54,8 +61,7 @@ await writeFile('dist/mobile-preview.html', versionHtml(sources.get('mobile-prev
 for (const page of [...pages, notFound]) {
   const pageHtml = (page.note
     ? noteTemplate.replaceAll('{{color}}', page.backgroundColor)
-        .replace('{{wordmarkFont}}', page.slug === 'about'
-          ? '<link rel="stylesheet" href="https://use.typekit.net/sji2png.css" media="(min-width: 761px)">' : '')
+        .replace('{{wordmarkFont}}', '')
         .replace('{{theme}}', page.scenery ? '' : `<meta name="theme-color" content="${page.backgroundColor}">`)
         .replace('{{note}}', () => noteMarkup(page, `${releasePath}/assets/notes/`))
     : html.replace('{{content}}', () => {
