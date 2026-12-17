@@ -28,10 +28,15 @@ body { position: relative; height: auto; padding-block: var(--sky-bleed); overfl
   .film-panel { max-width: min(100%, calc((100dvh - 340px) * 16 / 9)); }
 }
 
-/* Preserve the sky, scroll target and handwritten pages' back arrows. */
+/* Lift the page and its controls together, leaving the scenery and scroll anchor in place. */
 @media (max-width: 760px) and (min-height: 501px) {
-  :root[data-instagram] :is(.enter, .experience, .note-composition) {
+  :root[data-instagram] :is(.enter, .experience, .note-page, .catalog-unavailable) {
     position: relative;
-    top: max(-12px, -1.6svh);
+    top: max(-28px, -3.8svh);
   }
+  :root[data-instagram] .catalog-unavailable { top: -12px; }
+}
+@media (max-width: 760px) and (min-height: 501px) and (max-height: 700px),
+       (min-width: 460px) and (max-width: 760px) and (min-height: 501px) {
+  :root[data-instagram] .experience { top: -16px; }
 }
