@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pageMarkup} from '../pages.js';
+import {noteMarkup, pageMarkup} from '../pages.js';
 import {menuPages} from '../content.js';
 
 test('the three handwritten web addresses and About home link work in the static markup', () => {
   const domains = {service: 'studentservicecorp.org', dopo: 'getdopo.com', formal: 'desertformal.com'};
   for (const page of menuPages) {
-    const html = pageMarkup(page, '');
+    const html = noteMarkup(page, file => file);
     const links = [...html.matchAll(/<a class="note-site" href="([^"]+)" target="_blank" rel="noopener"><span class="sr-only">([^ ]+) \(opens in a new tab\)<\/span><\/a>/g)];
     assert.deepEqual(links.map(m => [m[1], m[2]]), domains[page.slug] ? [[`https://${domains[page.slug]}/`, domains[page.slug]]] : []);
     assert.equal((html.match(/<img [^>]+\.svg"/g) || []).length, 1, page.slug);
