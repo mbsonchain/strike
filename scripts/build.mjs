@@ -35,6 +35,7 @@ for (const file of noteAssets) {
     layouts.set(file.replace('.svg', '-mobile.svg'), svg
       .replace(`height="${h}"`, `height="${h + gap}"`)
       .replace(/viewBox="[^"]+"/, `viewBox="${x} ${y} ${w} ${h + gap}"`)
+      .replace('id="description" transform="', 'id="description" transform="translate(0 -5) ')
       .replace('id="address" transform="', `id="address" transform="translate(0 ${gap}) `));
   }
 }
