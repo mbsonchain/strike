@@ -19,11 +19,15 @@ for (const file of noteAssets) {
     const sheet = svg
       .replace(`height="${h}"`, `height="${h + gap}"`)
       .replace(/viewBox="[^"]+"/, `viewBox="${x} ${y} ${w} ${h + gap}"`);
-    const summer = 'id="summer" transform="';
-    layouts.set('assets/notes/about-mobile.svg', sheet
-      .replace(summer, `${summer}translate(0 ${gap}) `));
-    layouts.set('assets/notes/about-desktop.svg', sheet
-      .replace(summer, `${summer}translate(-7 ${gap}) rotate(4 327 719.5) `));
+    // Scale each line from its left edge so the first word keeps its margin.
+    const about = sheet
+      .replace('id="venture-development" transform="', 'id="venture-development" transform="translate(94.5 389) scale(1.15) translate(-94.5 -389) ')
+      .replace('id="ecosystem" transform="', 'id="ecosystem" transform="translate(218.5 428.5) scale(1.15) translate(-218.5 -428.5) ')
+      .replace('<path id="summer" transform="', `</g>\n  <path id="summer" transform="translate(-7 ${gap}) rotate(4 327 719.5) `);
+    // Keep SUMMER outside the upper drawing's weight and position adjustments.
+    const title = '<path id="strikeout"';
+    layouts.set('assets/notes/about-mobile.svg', about.replace(title, `<g stroke-width="0.9">\n  ${title}`));
+    layouts.set('assets/notes/about-desktop.svg', about.replace(title, `<g transform="translate(0 10)">\n  ${title}`));
   } else if (svg.includes('id="address"')) {
     // Add 5% below the text and move the address into that space.
     const [x, y, w, h] = svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number);
