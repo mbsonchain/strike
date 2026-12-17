@@ -14,7 +14,7 @@ export const menuPages = [
     },
   },
   {
-    slug: 'ssc', title: 'Service', mark: 'service', backgroundColor: '#000000',
+    slug: 'service', art: 'ssc', title: 'Service', mark: 'service', backgroundColor: '#000000',
     note: {
       text: 'Student Service Corp. is a 501(c)3 not-for-profit organization championing grassroots community initiatives across North America with a focus on our youth, the unhoused, and sustainability!',
       site: 'studentservicecorp.org',
@@ -43,4 +43,13 @@ export const menuPages = [
   },
 ];
 
-export const pages = [...menuPages, { slug: 'catalog', title: 'Catalog' }];
+export const description = 'An independent holding company based in Milan, IT.';
+export const pages = [
+  { slug: 'home', title: 'STRIKEOUT' },
+  { slug: 'ghosts', title: 'Ghost Town', view: 'video' },
+  { slug: 'catalog', title: 'Catalog', view: 'catalog' },
+  ...menuPages,
+  { slug: 'network', title: 'Network' },
+];
+
+export const notFound = { slug: '404', title: 'Not found' };

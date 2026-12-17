@@ -1,6 +1,7 @@
-import { film, menuPages, pages } from './content.js';
+import { film, pages, notFound } from './content.js';
 import { mountFilm, handleSoundShortcut } from './media.js';
-import { pageMarkup, escapeHtml } from './pages.js';
+import { pageMarkup, entranceMarkup, experienceMarkup, logoMarkup } from './pages.js';
+import { metadata } from './metadata.js';
 import { scrollToContent } from './viewport.js';
 
 const app = document.querySelector('#app');
@@ -8,71 +9,64 @@ const browserTheme = document.querySelector('meta[name="theme-color"]');
 const homeColor = browserTheme.content;
 const mobile = window.matchMedia('(max-width: 760px)');
 let filmPlayer;
-const markAttribute = page => page?.mark ? ` data-mark="${escapeHtml(page.mark)}"` : '';
-const logoMarkup = '<div class="masthead"><a class="site-logo" href="/" aria-label="Strikeout entrance"><img src="/assets/strikeout-s.png" alt="Strikeout" width="480" height="445"></a></div>';
 
 function navigate(path) {
   const destination = new URL(path, location.origin);
-  const next = `${destination.pathname}${destination.search}${destination.hash}`;
-  if (`${location.pathname}${location.search}${location.hash}` !== next) history.pushState({}, '', next);
+  if (location.href !== destination.href) history.pushState({}, '', destination.href);
   render(true);
   scrollToContent();
 }
 
-function setView(view, updateHistory = true) {
-  const experience = app.querySelector('.experience');
-  if (!experience) return;
-  experience.dataset.view = view;
-  const catalog = view === 'catalog';
-  app.querySelector('.view-switch').setAttribute('aria-checked', String(catalog));
-  if (updateHistory) history.replaceState({}, '', catalog ? '/#catalog' : '/#video');
+function currentPage() {
+  let slug = location.pathname.replace(/^\/+|\/+$/g, '') || 'home';
+  // Redirects retain fragments. Only the browser sees old /#video and /#catalog links.
+  if (slug === 'home' && ['#video', '#catalog'].includes(location.hash)) {
+    slug = location.hash === '#video' ? 'ghosts' : 'catalog';
+    history.replaceState(history.state, '', '/' + slug + location.search);
+  }
+  return pages.find(item => item.slug === slug) || notFound;
 }
 
 function render(focus = false) {
-  const slug = location.pathname === '/mobile-preview' ? '' : location.pathname.replace(/^\/+|\/+$/g, '');
-  // Hash navigation changes the view, never the running video element.
-  if (!slug && ['#video', '#catalog'].includes(location.hash) && app.querySelector('.experience')) {
-    setView(location.hash.slice(1), false);
+  const page = currentPage();
+  if (page.slug !== document.body.dataset.page) {
+    document.head.querySelectorAll('title, link[rel="canonical"], meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"]').forEach(node => node.remove());
+    document.head.insertAdjacentHTML('beforeend', metadata(page));
+    document.body.dataset.page = page.slug;
+  }
+  // Switching between the film and its menu must not unmount the video.
+  if (page.view && filmPlayer) {
+    const catalog = page.view === 'catalog';
+    app.querySelector('.experience').dataset.view = page.view;
+    app.querySelector('.view-switch').setAttribute('aria-checked', String(catalog));
+    app.querySelector('h1').textContent = catalog ? 'Catalog' : film.title;
     return;
   }
   filmPlayer?.destroy();
   filmPlayer = null;
-  const page = pages.find(item => item.slug === slug);
-  document.documentElement.style.setProperty('--note-color', page?.backgroundColor || '');
-  browserTheme.content = page?.backgroundColor || homeColor;
-  browserTheme.media = page?.scenery ? 'not all' : 'all';
-  document.body.dataset.page = page?.slug || '';
-  document.body.toggleAttribute('data-note', Boolean(page?.note));
-  document.title = page ? `${page.title} — Strikeout` : 'Strikeout';
-  if (page || slug) {
-    app.innerHTML = (page && pageMarkup(page, logoMarkup, mobile.matches)) || `<section class="detail" aria-labelledby="page-title">
-      ${logoMarkup}
-      <div class="detail-content"><h1 id="page-title" tabindex="-1">Not found</h1>
-      <div class="detail-copy"><p>This page could not be found.</p></div></div>
-      <nav class="controls" aria-label="Page navigation"><a class="back" href="/#catalog" aria-label="Back to catalog">←</a></nav>
-    </section>`;
-    if (focus) app.querySelector('h1').focus({ preventScroll: true });
-    return;
-  }
-  if (!['#video', '#catalog'].includes(location.hash)) {
-    app.innerHTML = '<section class="entrance" aria-label="Strikeout"><button class="enter" aria-label="Enter Strikeout"><img src="/assets/strikeout-s.png" alt="Strikeout S" width="480" height="445"></button></section>';
+  document.documentElement.style.setProperty('--note-color', page.backgroundColor || '');
+  browserTheme.content = page.backgroundColor || homeColor;
+  browserTheme.media = page.scenery ? 'not all' : 'all';
+  document.body.toggleAttribute('data-note', Boolean(page.note));
+
+  if (page.slug === 'home') {
+    if (!app.querySelector('.entrance')) app.innerHTML = entranceMarkup;
     if (focus) app.querySelector('.enter').focus({ preventScroll: true });
     return;
   }
-  const view = location.hash === '#catalog' ? 'catalog' : 'video';
-  app.innerHTML = `<div class="experience" data-view="${view}">
+  if (page.view) {
+    if (app.querySelector('.experience')?.dataset.view !== page.view) app.innerHTML = experienceMarkup(page.view);
+    filmPlayer = mountFilm(app.querySelector('.film-frame'), film);
+    if (focus) app.querySelector(page.view === 'catalog' && !mobile.matches ? '.catalog-row' : '.film-panel').focus({ preventScroll: true });
+    return;
+  }
+  app.innerHTML = pageMarkup(page, logoMarkup, mobile.matches) || `<section class="detail" aria-labelledby="page-title">
     ${logoMarkup}
-    <div class="stage">
-      <section class="film-panel" aria-label="Strikeout film" tabindex="-1"><div class="film-frame"></div></section>
-      <nav class="catalog-panel" aria-label="Strikeout catalog"><div class="catalog-list">${menuPages.map(item => `<a class="catalog-row" data-section="${item.slug}"${markAttribute(item)} href="/${item.slug}">${escapeHtml(item.title)}</a>`).join('')}</div></nav>
-    </div>
-    <nav class="controls" aria-label="View navigation">
-      <button class="view-switch" role="switch" aria-label="Catalog view" aria-checked="${view === 'catalog'}"><span></span></button>
-    </nav>
-  </div>`;
-  setView(view, false);
-  filmPlayer = mountFilm(app.querySelector('.film-frame'), film);
-  if (focus) (view === 'catalog' && !mobile.matches ? app.querySelector('.catalog-row') : app.querySelector('.film-panel')).focus({ preventScroll: true });
+    <div class="detail-content"><h1 id="page-title" tabindex="-1">Not found</h1>
+    <div class="detail-copy"><p>This page could not be found.</p></div></div>
+    <nav class="controls" aria-label="Page navigation"><a class="back" href="/catalog" aria-label="Back to catalog">←</a></nav>
+  </section>`;
+  if (focus) app.querySelector('h1').focus({ preventScroll: true });
 }
 
 app.addEventListener('click', event => {
@@ -88,11 +82,9 @@ app.addEventListener('click', event => {
       scrollToContent();
       return;
     }
-    navigate(`${control.pathname}${control.hash}`);
-  } else if (control?.matches('.enter')) {
-    navigate('/#video');
+    navigate(control.href);
   } else if (control?.matches('.view-switch')) {
-    setView(app.querySelector('.experience').dataset.view === 'video' ? 'catalog' : 'video');
+    navigate(app.querySelector('.experience').dataset.view === 'video' ? '/catalog' : '/ghosts');
   } else if (control?.matches('.film-sound')) {
     filmPlayer?.activateFilm();
   } else if (!control) {
@@ -102,7 +94,7 @@ app.addEventListener('click', event => {
 window.addEventListener('popstate', () => { render(true); scrollToContent(); });
 window.addEventListener('hashchange', () => { render(); scrollToContent(); });
 mobile.addEventListener('change', () => {
-  if (location.pathname.replace(/\/$/, '') === '/catalog') render();
+  if (location.pathname.replace(/\/$/, '') === '/network') render();
   app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
   scrollToContent();
 });

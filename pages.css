@@ -48,7 +48,7 @@ body[data-page="formal"] .note-scenery {
 }
 /* Only the handwritten address is a link. Its bounds scale with the drawing. */
 .note-site { position: absolute; bottom: 0; min-height: 44px; }
-body[data-page="ssc"] .note-site { left: 12%; width: 61%; height: 7%; }
+body[data-page="service"] .note-site { left: 12%; width: 61%; height: 7%; }
 body[data-page="dopo"] .note-site { left: 26%; width: 38%; height: 9%; }
 body[data-page="formal"] .note-site { left: 18%; width: 67%; height: 7%; }
 .note-page a:focus-visible { text-decoration: none; outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }

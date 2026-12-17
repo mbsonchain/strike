@@ -14,7 +14,7 @@ const sourceRoot = new URL('../', import.meta.url);
 test('every page loads one complete release, and a playback-only update changes all asset addresses', async t => {
   const root = await mkdtemp(join(tmpdir(), 'strikeout-build-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'content.js', 'pages.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
+  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
     await cp(new URL(file, sourceRoot), join(root, file), { recursive: true });
   }
   async function build() {
@@ -24,7 +24,7 @@ test('every page loads one complete release, and a playback-only update changes 
       const html = await readFile(join(root, 'dist', page), 'utf8');
       assert.ok(html.includes(`<meta name="strikeout-release" content="${release}">`), page);
       if (page === 'mobile-preview.html') {
-        assert.ok(html.includes("frame.src = '/#video'"));
+        assert.ok(html.includes("frame.src = '/ghosts'"));
         assert.ok(!html.includes('data-mobile-preview'));
         continue;
       }
@@ -49,7 +49,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(html.includes(`style="--note-color: ${note.backgroundColor}"`), page);
         assert.doesNotMatch(html, /<iframe|Coming soon/i);
         assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`]);
-        const artFiles = [`${note.slug}.svg`];
+        const artFiles = [`${note.art || note.slug}.svg`];
         const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
         assert.deepEqual(images, artFiles.map(file => noteDir + file), page);
         for (const file of artFiles) {
@@ -64,7 +64,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(!html.includes(`"/${asset}"`), `${page}: unversioned ${asset}`);
       }
     }
-    for (const file of ['app.js', 'media.js', 'content.js', 'pages.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
+    for (const file of ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css']) {
       assert.equal(await readFile(join(root, 'dist/releases', release, file), 'utf8'), await readFile(join(root, file), 'utf8'));
     }
     const app = await readFile(join(root, 'dist/releases', release, 'app.js'), 'utf8');
@@ -74,11 +74,29 @@ test('every page loads one complete release, and a playback-only update changes 
     return release;
   }
   const first = await build();
-  for (const [slug, title] of [['ssc', 'Service'], ['catalog', 'Catalog']]) {
+  for (const [slug, title] of [['service', 'Service'], ['catalog', 'Catalog']]) {
     const html = await readFile(join(root, 'dist', `${slug}.html`), 'utf8');
-    assert.ok(html.includes(`<title>${title} — Strikeout</title>`));
+    assert.ok(html.includes(`<title>${title} — STRIKEOUT</title>`));
     assert.ok(html.includes(`<body data-page="${slug}"`), 'the page theme is available before JavaScript runs');
   }
+  const sitemap = await readFile(join(root, 'dist/sitemap.xml'), 'utf8');
+  assert.match(await readFile(join(root, 'dist/robots.txt'), 'utf8'), /Sitemap: https:\/\/www.strikeout.us\/sitemap.xml/);
+  const routes = ['home', 'ghosts', 'catalog', 'studios', 'service', 'dopo', 'formal', 'about', 'network'];
+  assert.equal(sitemap.match(/<loc>/g).length, routes.length);
+  for (const slug of routes) {
+    const html = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
+    const url = 'https://www.strikeout.us/' + slug;
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.ok(html.includes(`<meta property="og:url" content="${url}">`));
+    assert.match(html, /<meta name="robots" content="index, follow">/);
+    assert.match(html, /<meta name="description" content="An independent holding company based in Milan, IT\.">/);
+    assert.match(html, /<meta property="og:image" content="https:\/\/www.strikeout.us\/assets\/strikeout-s.png">/);
+    assert.doesNotMatch(html, /noindex|nofollow|{{/);
+  }
+  assert.match(await readFile(join(root, 'dist/home.html'), 'utf8'), /href="\/ghosts"/);
+  assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /data-view="video"/);
+  assert.match(await readFile(join(root, 'dist/catalog.html'), 'utf8'), /data-view="catalog"/);
   assert.equal(await build(), first, 'unchanged builds keep the same addresses');
   const mediaPath = join(root, 'media.js');
   await writeFile(mediaPath, `${await readFile(mediaPath, 'utf8')}\n// Changed playback release.\n`);

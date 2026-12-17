@@ -3,12 +3,19 @@ import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 const root = resolve('dist');
+const { redirects } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 // Local previews must never consume the production film's transfer allowance.
 const localFilm = resolve(process.env.LOCAL_FILM_PATH || '../media/strikeout/ghost-town-1080p.mp4');
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const types = { '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const server = createServer(async (req, res) => {
   try {
-    const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const request = new URL(req.url, 'http://localhost');
+    const pathname = decodeURIComponent(request.pathname);
+    const redirect = redirects.find(rule => rule.source === pathname);
+    if (redirect) {
+      res.writeHead(308, { Location: redirect.destination + request.search }).end();
+      return;
+    }
     if (pathname === '/__local-film.mp4') {
       const info = await stat(localFilm).catch(() => null);
       if (!info?.isFile()) { res.writeHead(404).end('Set LOCAL_FILM_PATH to a local MP4. Hosted video is disabled in local previews.'); return; }

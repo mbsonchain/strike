@@ -4,8 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#799dbb">
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Strikeout — Studios, Service, Dopo, Formal, About.">
+  {{metadata}}
   <link rel="icon" href="/assets/strikeout-s.png">
   <link rel="preload" as="image" href="/assets/strikeout-sky.jpg">
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
@@ -20,9 +19,8 @@
     }
   </style>
   <script type="module" src="/app.js"></script>
-  <title>Strikeout</title>
 </head>
-<body>
+<body data-page="{{slug}}">
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <!-- Paint the original grayscale ink white. Light paper and empty pixels have zero opacity. -->
@@ -35,7 +33,7 @@
     </defs>
   </svg>
   <div class="sky" aria-hidden="true"><img src="/assets/strikeout-sky.jpg" alt="" fetchpriority="high"></div>
-  <main id="app"></main>
+  <main id="app">{{content}}</main>
   <noscript><div class="no-script">STRIKEOUT<br>Enable JavaScript to enter.</div></noscript>
 </body>
 </html>

@@ -31,6 +31,11 @@ test('local previews never load the hosted film and serve only requested local b
       if (url) resolve(url);
     });
   });
+  for (const [source, destination] of [['/', '/home'], ['/ssc', '/service']]) {
+    const response = await fetch(origin + source + '?ref=test', { redirect: 'manual' });
+    assert.equal(response.status, 308);
+    assert.equal(response.headers.get('location'), destination + '?ref=test');
+  }
   for (const path of ['/content.js', '/releases/test/content.js']) {
     const source = await (await fetch(origin + path)).text();
     assert.ok(source.includes('/__local-film.mp4'));
