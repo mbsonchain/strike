@@ -25,7 +25,7 @@ body[data-page="formal"] .note-scenery {
 .note-page {
   position: relative;
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto 44px;
+  grid-template-rows: minmax(0, 1fr) 44px;
   justify-items: center;
   height: 100vh;
   height: 100dvh;
@@ -34,43 +34,33 @@ body[data-page="formal"] .note-scenery {
 }
 .note-page h1:focus { outline: none; }
 .note-composition {
-  position: relative;
-  width: min(100%, 540px);
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(8px, 2dvh, 20px);
-  padding-block: clamp(8px, 2.4dvh, 26px);
-}
-.note-composition img {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-width: 0;
-  min-height: 0;
-  object-fit: contain;
-}
-.note-ending { position: relative; display: grid; place-items: center; max-width: 100%; }
-.note-signature { display: block; width: auto; height: clamp(31px, 5.1dvh, 49px); max-width: 72vw; object-fit: contain; }
-.note-site {
   display: grid;
   place-items: center;
-  padding: 5px 9px 6px;
-  min-height: 44px;
-  position: relative;
+  container-type: size;
+  width: 100%;
+  min-height: 0;
 }
+.note-drawing { position: relative; }
+.note-drawing img {
+  display: block;
+  max-width: 100cqw;
+  max-height: 100cqh;
+}
+/* Only the handwritten address is a link. Its bounds scale with the drawing. */
+.note-site { position: absolute; bottom: 0; min-height: 44px; }
+body[data-page="ssc"] .note-site { left: 12%; width: 61%; height: 7%; }
+body[data-page="dopo"] .note-site { left: 26%; width: 38%; height: 9%; }
+body[data-page="formal"] .note-site { left: 18%; width: 67%; height: 7%; }
 .note-page a:focus-visible { text-decoration: none; outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
 .note-page .back { font: 26px/1 Arial, sans-serif; }
-body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.note-composition img, .note-signature, .note-page .back) {
+body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.note-drawing img, .note-page .back) {
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
-body[data-page="dopo"] { --opening-width: 96%; }
-body[data-page="formal"] { --opening-width: 94%; }
-body[data-page="about"] { color: #000; --opening-width: 89%; --continuation-width: 89%; }
-body[data-page="about"] .note-ending { margin-block-end: clamp(10px, 2.5dvh, 24px); }
-body[data-page="about"] .note-signature { height: min(29dvh, 260px); max-width: 66vw; }
+body[data-page="about"] { color: #000; }
+/* On compact screens the final line of SUMMER needs clearance from the lower flower. */
+@media (max-width: 860px) and (max-aspect-ratio: 6/5) {
+  body[data-page="about"] .note-drawing img { max-height: 82cqh; }
+}
 .note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); pointer-events: none; overflow: clip; }
 .note-flowers span { position: absolute; aspect-ratio: 583 / 618; background: url('/assets/formal-flower.png') center / contain no-repeat; }
 .note-flowers span:nth-child(1) { width: clamp(54px, 8vw, 111px); top: 7%; right: 10%; transform: rotate(8deg); }
@@ -95,20 +85,12 @@ body[data-page="about"] .note-signature { height: min(29dvh, 260px); max-width: 
     padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
              max(3px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
-  .note-composition {
-    width: min(100%, 510px);
-    padding-block: clamp(8px, 2.2dvh, 20px);
-  }
-  .note-composition .note-opening { width: var(--opening-width, 93%); }
-  .note-composition .note-continuation { width: var(--continuation-width, 96%); }
   .note-flowers span:nth-child(1) { width: clamp(40px, 12vw, 68px); top: 5.5%; right: 7.5%; }
   .note-flowers span:nth-child(2) { width: clamp(37px, 10vw, 58px); top: auto; bottom: 17%; left: 2.5%; }
   .note-flowers span:nth-child(3) { width: clamp(29px, 8vw, 46px); bottom: 8%; right: 4.5%; }
 }
 @media (max-height: 550px) and (orientation: landscape) {
   .note-page { padding-block: max(4px, env(safe-area-inset-top)) max(2px, env(safe-area-inset-bottom)); }
-  .note-composition { padding-block: 2px; }
-  .note-signature { height: 27px; }
   .note-flowers span:nth-child(2) { width: 38px; top: auto; bottom: 13%; left: 8%; }
   .note-flowers span:nth-child(1) { width: 40px; }
   .note-flowers span:nth-child(3) { width: 28px; }

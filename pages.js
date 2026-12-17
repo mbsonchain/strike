@@ -5,7 +5,7 @@ const frameUrl = 'https://desertformal.com/embed/network';
 const archiveFolders = numbers => `<div class="archive-folders" aria-label="Catalog archives ${numbers[0]}–${numbers.at(-1)}">${numbers.map(n => `<details class="archive-folder"><summary><span class="folder-shape" aria-hidden="true"></span><span>Archive ${String(n).padStart(2, '0')}</span></summary><p>Nothing archived yet.</p></details>`).join('')}</div>`;
 
 export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', import.meta.url).pathname) {
-  const { opening, continuation, closing } = page.note;
+  const { text, site } = page.note;
   const scenery = page.scenery?.pattern
     ? `<div class="note-scenery" aria-hidden="true" style="background-image: url('${escapeHtml(page.scenery.pattern)}')"></div>`
     : page.scenery && `<picture class="note-scenery" aria-hidden="true">
@@ -13,15 +13,16 @@ export function noteMarkup(page, assetDirectory = new URL('./assets/notes/', imp
       </picture>`;
   const flowers = page.slug === 'about'
     ? '<div class="note-flowers" aria-hidden="true"><span></span><span></span><span></span></div>' : '';
-  const signature = `<img class="note-signature" src="${assetDirectory}${closing.art}.svg" alt="${escapeHtml(closing.text)}">`;
+  const link = site ? `<a class="note-site" href="https://${escapeHtml(site)}/" target="_blank" rel="noopener"><span class="sr-only">${escapeHtml(site)} (opens in a new tab)</span></a>` : '';
   return `${scenery || ''}<section class="note-page" aria-labelledby="page-title">
     <h1 id="page-title" class="sr-only" tabindex="-1">${escapeHtml(page.title)}</h1>
     ${flowers}
     <div class="note-composition">
-      <img class="note-opening" src="${assetDirectory}${page.slug}.svg" alt="${escapeHtml(opening)}">
-      <img class="note-continuation" src="${assetDirectory}${page.slug}-continuation.svg" alt="${escapeHtml(continuation)}">
+      <div class="note-drawing">
+        <img src="${assetDirectory}${page.slug}.svg" alt="${escapeHtml(text)}">
+        ${link}
+      </div>
     </div>
-    <div class="note-ending">${closing.href ? `<a class="note-site" href="${escapeHtml(closing.href)}" target="_blank" rel="noopener">${signature}<span class="sr-only"> (opens in a new tab)</span></a>` : signature}</div>
     ${back}
   </section>`;
 }

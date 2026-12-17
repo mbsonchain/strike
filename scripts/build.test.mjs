@@ -49,7 +49,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(html.includes(`style="--note-color: ${note.backgroundColor}"`), page);
         assert.doesNotMatch(html, /<iframe|Coming soon/i);
         assert.deepEqual([...html.matchAll(/<script[^>]*src="([^"]+)"/g)].map(m => m[1]), [`/releases/${release}/viewport.js`]);
-        const artFiles = [`${note.slug}.svg`, `${note.slug}-continuation.svg`, `${note.note.closing.art}.svg`];
+        const artFiles = [`${note.slug}.svg`];
         const images = [...html.matchAll(/<img [^>]*src="([^"]+\.svg)"/g)].map(match => match[1]);
         assert.deepEqual(images, artFiles.map(file => noteDir + file), page);
         for (const file of artFiles) {
