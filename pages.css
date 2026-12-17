@@ -66,11 +66,11 @@ body[data-page="formal"] .note-scenery {
 body:is([data-page="studios"], [data-page="dopo"], [data-page="formal"]) :is(.note-composition img, .note-signature, .note-page .back) {
   filter: drop-shadow(0 .7px .8px rgb(48 32 36 / 68%));
 }
-body[data-page="dopo"] { --opening-width: 96%; --continuation-width: 87%; }
-body[data-page="formal"] { --opening-width: 86%; }
-body[data-page="about"] { color: #000; --opening-width: 83%; --continuation-width: 89%; }
+body[data-page="dopo"] { --opening-width: 96%; }
+body[data-page="formal"] { --opening-width: 94%; }
+body[data-page="about"] { color: #000; --opening-width: 89%; --continuation-width: 89%; }
 body[data-page="about"] .note-ending { margin-block-end: clamp(10px, 2.5dvh, 24px); }
-body[data-page="about"] .note-signature { height: min(21dvh, 190px); max-width: 66vw; }
+body[data-page="about"] .note-signature { height: min(29dvh, 260px); max-width: 66vw; }
 .note-flowers { position: absolute; inset: clamp(4px, 1dvh, 12px) clamp(7px, 2.4vw, 32px); pointer-events: none; overflow: clip; }
 .note-flowers span { position: absolute; aspect-ratio: 583 / 618; background: url('/assets/formal-flower.png') center / contain no-repeat; }
 .note-flowers span:nth-child(1) { width: clamp(54px, 8vw, 111px); top: 7%; right: 10%; transform: rotate(8deg); }
