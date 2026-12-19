@@ -156,7 +156,8 @@ test('tapping after an interruption resumes where it stopped and preserves sound
   video.paused = true;
   video.events.pause();
   assert.equal(sound.attributes['aria-label'], 'Resume film');
-  assert.equal(sound.textContent, 'Resume');
+  assert.ok(!sound.textContent && !sound.children.length);
+  assert.equal(sound.attributes['data-resume'], undefined);
   assert.ok(poster.hidden);
   video.calls.length = 0;
   controller.activateFilm();
@@ -169,7 +170,7 @@ test('tapping after an interruption resumes where it stopped and preserves sound
   video.events.pause(); // stale event delivered after a successful restart
   assert.equal(sound.attributes['aria-label'], 'Film sound');
   assert.equal(sound.attributes['aria-pressed'], 'true');
-  assert.equal(sound.textContent, '');
+  assert.ok(!sound.textContent && !sound.children.length);
   controller.activateFilm();
   assert.equal(video.muted, true);
 });

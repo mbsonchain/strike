@@ -37,9 +37,6 @@ export function mountFilm(frame, film) {
   let switchingAt = 0;
   function syncControl() {
     const resume = needsGesture && poster.hidden;
-    sound.textContent = resume ? 'Resume' : '';
-    if (resume) sound.setAttribute('data-resume', '');
-    else sound.removeAttribute('data-resume');
     sound.setAttribute('aria-label', failed ? 'Retry film' : resume ? 'Resume film' : needsGesture ? 'Start film' : 'Film sound');
     if (needsGesture) sound.removeAttribute('aria-pressed');
     else sound.setAttribute('aria-pressed', String(!video.muted));
