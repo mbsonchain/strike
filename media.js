@@ -30,6 +30,7 @@ export function mountFilm(frame, film) {
 
   let disposed = false;
   let needsGesture = false;
+  let failed = false;
   let playAttempt;
   let detachSource;
   let triedFallback = false;
@@ -39,7 +40,7 @@ export function mountFilm(frame, film) {
     sound.textContent = resume ? 'Resume' : '';
     if (resume) sound.setAttribute('data-resume', '');
     else sound.removeAttribute('data-resume');
-    sound.setAttribute('aria-label', resume ? 'Resume film' : needsGesture ? 'Start film' : 'Film sound');
+    sound.setAttribute('aria-label', failed ? 'Retry film' : resume ? 'Resume film' : needsGesture ? 'Start film' : 'Film sound');
     if (needsGesture) sound.removeAttribute('aria-pressed');
     else sound.setAttribute('aria-pressed', String(!video.muted));
   }
@@ -65,13 +66,13 @@ export function mountFilm(frame, film) {
     start();
   }
   function toggleSound() {
-    if (disposed || sound.disabled) return;
+    if (disposed || failed || sound.disabled) return;
     video.muted = !video.muted;
     syncControl();
     announcement.textContent = video.muted ? 'Sound off' : 'Sound on';
   }
   video.addEventListener('playing', () => {
-    if (disposed || sound.disabled) return;
+    if (disposed || failed || sound.disabled) return;
     poster.hidden = true;
     switchingAt = 0;
     needsGesture = false;
@@ -99,15 +100,13 @@ export function mountFilm(frame, film) {
       restart(position);
       return;
     }
-    sound.disabled = true;
-    const message = document.createElement('p');
-    message.className = 'film-error';
-    message.textContent = 'The film could not load. ';
-    const link = document.createElement('a');
-    link.href = film.url;
-    link.textContent = 'Watch film ↗';
-    message.append(link);
-    frame.replaceChildren(message);
+    // A direct movie link would hand playback to the browser's own viewer.
+    switchingAt = video.currentTime || switchingAt;
+    playAttempt = undefined;
+    failed = true;
+    needsGesture = true;
+    poster.hidden = false;
+    syncControl();
   });
   syncControl();
   frame.replaceChildren(video, poster, sound, announcement);
@@ -118,6 +117,15 @@ export function mountFilm(frame, film) {
     toggleSound,
     activateFilm() {
       if (disposed || sound.disabled) return;
+      if (failed) {
+        failed = false;
+        needsGesture = false;
+        syncControl();
+        video.load();
+        if (switchingAt > 0) video.currentTime = switchingAt;
+        start();
+        return;
+      }
       // The tap can reach us before the browser delivers its pause event.
       if (needsGesture || video.paused) start();
       else toggleSound();

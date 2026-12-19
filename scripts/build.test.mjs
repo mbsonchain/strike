@@ -139,7 +139,8 @@ test('every page loads one complete release, and a playback-only update changes 
   assert.ok(home.includes('srcset="/assets/strikeout-sky-portrait.jpg"'));
   for (const slug of ['ghosts','catalog']) {
     const body = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
-    assert.match(body, /class="film-fallback" href="https:\/\/media\.strikeout\.us\/films\//);
+    assert.match(body, /<img class="film-poster"/);
+    assert.doesNotMatch(body, /href="[^"]*\.mp4|film-fallback/i);
     assert.ok(body.includes('class="fallback-switch" href="' + (slug === 'ghosts' ? '/catalog' : '/ghosts') + '"'));
     assert.doesNotMatch(body, /<video/);
   }

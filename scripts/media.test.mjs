@@ -127,12 +127,24 @@ test('leaving the film releases its source; a pending rejection cannot revive it
   assert.deepEqual(video.calls, []);
 });
 
-test('a media failure leaves a working direct film link', t => {
-  const { video, frame } = setup(t);
+test('a failed film retries inline only when tapped, without linking the movie', t => {
+  const { controller, video, frame, sound, poster } = setup(t);
+  video.events.playing();
+  video.currentTime = 31;
+  video.calls.length = 0;
   video.events.error();
-  assert.equal(frame.children.length, 1);
-  assert.equal(frame.children[0].className, 'film-error');
-  assert.equal(frame.children[0].children[0].href, film.url);
+  assert.equal(sound.attributes['aria-label'], 'Retry film');
+  assert.equal(poster.hidden, false);
+  assert.equal(frame.children.some(node => node.tag === 'a'), false);
+  assert.deepEqual(video.calls, []);
+  controller.activateFilm();
+  assert.equal(frame.children[0], video);
+  assert.equal(video.controls, false);
+  assert.equal(video.currentTime, 31);
+  assert.deepEqual(video.calls, ['load', 'play']);
+  video.events.playing();
+  assert.equal(poster.hidden, true);
+  assert.equal(sound.attributes['aria-label'], 'Film sound');
 });
 
 test('tapping after an interruption resumes where it stopped and preserves sound', async t => {
@@ -190,8 +202,8 @@ test('an alternate-source error retries the original once at the previous time',
   assert.equal(video.muted, false);
   assert.ok(!sound.disabled);
   video.events.error();
-  assert.equal(frame.children[0].className, 'film-error');
-  assert.equal(frame.children[0].children[0].href, film.url);
+  assert.equal(frame.children[0], video);
+  assert.equal(sound.attributes['aria-label'], 'Retry film');
   assert.deepEqual(video.calls, ['play']);
 });
 

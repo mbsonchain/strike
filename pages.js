@@ -64,7 +64,7 @@ export function experienceMarkup(view) {
     <h1 class="sr-only">${view === 'catalog' ? 'Catalog' : escapeHtml(film.title)}</h1>
     ${logoMarkup}
     <div class="stage">
-      <section class="film-panel" aria-label="Strikeout film" tabindex="-1"><div class="film-frame"><a class="film-fallback" href="${escapeHtml(film.url)}" aria-label="Watch GHOST TOWN"><img src="${escapeHtml(film.poster)}" alt="" loading="lazy"></a></div></section>
+      <section class="film-panel" aria-label="Strikeout film" tabindex="-1"><div class="film-frame"><img class="film-poster" src="${escapeHtml(film.poster)}" alt="GHOST TOWN" loading="lazy"></div></section>
       <nav class="catalog-panel" aria-label="Strikeout catalog"><div class="catalog-list">${menuPages.map(item => `<a class="catalog-row" data-section="${item.slug}"${markAttribute(item)} href="/${item.slug}">${escapeHtml(item.title)}</a>`).join('')}</div></nav>
     </div>
     <nav class="controls" aria-label="View navigation">
