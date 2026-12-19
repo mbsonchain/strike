@@ -1,7 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {noteMarkup, pageMarkup} from '../pages.js';
+import {readFile} from 'node:fs/promises';
+import {entranceMarkup, logoMarkup, noteMarkup, pageMarkup} from '../pages.js';
 import {menuPages} from '../content.js';
+
+test('home can receive focus without selecting the S and both logos reserve their final aspect ratio', async () => {
+  assert.match(entranceMarkup, /<h1 [^>]*tabindex="-1"[^>]*>STRIKEOUT<\/h1>/);
+  const png = await readFile(new URL('../assets/strikeout-s.png', import.meta.url));
+  const width = png.readUInt32BE(16);
+  const height = png.readUInt32BE(20);
+  for (const markup of [entranceMarkup, logoMarkup]) {
+    assert.ok(markup.includes(`width="${width}" height="${height}"`));
+  }
+});
 
 test('the three handwritten web addresses and About home link work in the static markup', () => {
   const domains = {service: 'studentservicecorp.org', dopo: 'getdopo.com', formal: 'desertformal.com'};

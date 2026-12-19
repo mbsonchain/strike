@@ -1,4 +1,4 @@
-/* The photograph belongs to the document so the phone's translucent bars have imagery to sample. */
+/* The sheet stays in normal flow. Only its scenery extends beyond the viewport. */
 :root:has(body[data-note]) { background-color: var(--note-color); overscroll-behavior: none; }
 body[data-note] {
   position: relative;
@@ -83,17 +83,12 @@ body[data-page="about"] .note-drawing {
 .note-flowers span:nth-child(3) { width: clamp(40px, min(6vw, 8dvh), 86px); bottom: 7%; right: clamp(1%, 22vw - 175px, 13%); transform: rotate(-9deg); }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 550px) {
-  /* The root can scroll to a real middle position. The content and controls stay on one sheet. */
-  :root[data-note-bleed] {
+  :root:has(body[data-note]) { overflow: hidden; }
+  body[data-note] { height: 100dvh; min-height: 0; overflow: clip; touch-action: pinch-zoom; }
+  .note-scenery {
+    position: fixed;
     --note-bleed: max(130px, 25lvh, env(safe-area-inset-top), env(safe-area-inset-bottom));
-    overflow-x: clip;
-    overflow-y: auto;
-    scroll-snap-type: y mandatory;
-    scrollbar-width: none;
   }
-  :root[data-note-bleed]::-webkit-scrollbar { display: none; }
-  :root[data-note-bleed] body[data-note] { padding-block: var(--note-bleed); touch-action: pinch-zoom; }
-  :root[data-note-bleed] #app { scroll-snap-align: start; }
   .note-drawing img {
     height: auto;
     max-width: min(88cqw, 332px);

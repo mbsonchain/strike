@@ -54,9 +54,9 @@ export function pageMarkup(page, logo, isMobile = false) {
 }
 
 const markAttribute = page => page?.mark ? ` data-mark="${escapeHtml(page.mark)}"` : '';
-export const logoMarkup = '<div class="masthead"><a class="site-logo" href="/" aria-label="Strikeout entrance"><img src="/assets/strikeout-s.png" alt="Strikeout" width="480" height="445"></a></div>';
+export const logoMarkup = '<div class="masthead"><a class="site-logo" href="/" aria-label="Strikeout entrance"><img src="/assets/strikeout-s.png" alt="Strikeout" width="484" height="435"></a></div>';
 
-export const entranceMarkup = '<section class="entrance" aria-label="STRIKEOUT"><h1 class="sr-only">STRIKEOUT</h1><a class="enter" href="/ghosts" aria-label="Enter STRIKEOUT"><img src="/assets/strikeout-s.png" alt="Strikeout S" width="480" height="445"></a></section>';
+export const entranceMarkup = '<section class="entrance" aria-label="STRIKEOUT"><h1 class="sr-only" tabindex="-1">STRIKEOUT</h1><a class="enter" href="/ghosts" aria-label="Enter STRIKEOUT"><img src="/assets/strikeout-s.png" alt="Strikeout S" width="484" height="435"></a></section>';
 
 export function experienceMarkup(view) {
   return `<div class="experience" data-view="${view}">

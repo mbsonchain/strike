@@ -2,7 +2,7 @@ import { film, pages, notFound } from './content.js';
 import { mountFilm, handleSoundShortcut } from './media.js';
 import { pageMarkup, entranceMarkup, experienceMarkup, logoMarkup } from './pages.js';
 import { metadata } from './metadata.js';
-import { scrollToContent } from './viewport.js';
+import './viewport.js';
 
 const app = document.querySelector('#app');
 const browserTheme = document.querySelector('meta[name="theme-color"]');
@@ -14,7 +14,6 @@ function navigate(path) {
   const destination = new URL(path, location.origin);
   if (location.href !== destination.href) history.pushState({}, '', destination.href);
   render(true);
-  scrollToContent();
 }
 
 function currentPage() {
@@ -54,7 +53,8 @@ function render(focus = false) {
 
   if (page.slug === 'home') {
     if (!app.querySelector('.entrance')) app.innerHTML = entranceMarkup;
-    if (focus) app.querySelector('.enter').focus({ preventScroll: true });
+    // Announce the page on return without selecting the logo. Tab still reaches it first.
+    if (focus) app.querySelector('.entrance h1').focus({ preventScroll: true });
     return;
   }
   if (page.view) {
@@ -83,7 +83,6 @@ app.addEventListener('click', event => {
         event.preventDefault();
         app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
         control.setAttribute('data-preview', '');
-        scrollToContent();
       } else {
         // Follow the real link to the page with embedded handwriting, even from an older catalog.
         control.removeAttribute('data-preview');
@@ -100,15 +99,13 @@ app.addEventListener('click', event => {
     filmPlayer?.toggleSound();
   }
 });
-window.addEventListener('popstate', () => { render(true); scrollToContent(); });
-window.addEventListener('hashchange', () => { render(); scrollToContent(); });
+window.addEventListener('popstate', () => render(true));
+window.addEventListener('hashchange', () => render());
 mobile.addEventListener('change', () => {
   if (location.pathname.replace(/\/$/, '') === '/network') render();
   app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
-  scrollToContent();
 });
 window.addEventListener('keydown', event => {
   handleSoundShortcut(event, filmPlayer, !mobile.matches);
 });
 render();
-scrollToContent();
