@@ -35,6 +35,9 @@ export function addCaptions(frame, video, src) {
   track.addEventListener('error', () => { cc.hidden = true; });
   video.textTracks.addEventListener('change', sync);
   video.append(track);
+  // Load the small local track with the film. Starting a track download on
+  // the first tap can block playback controls in WebKit.
+  if (track.track.mode === 'disabled') track.track.mode = 'hidden';
   frame.append(cc);
   frame.addEventListener('pointermove', show);
   frame.addEventListener('pointerdown', show);
