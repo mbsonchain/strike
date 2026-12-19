@@ -11,7 +11,7 @@ export function handleFilmShortcut(event, controller, enabled) {
   const captions = event.key === 'c' || event.key === 'C';
   if (!captions && !playback && event.code !== 'Space' && event.key !== ' ') return;
   const control = event.target?.closest?.('button, a, input, textarea, select, summary, [contenteditable], [role="button"], [role="switch"]');
-  if (control && !((playback || captions) && (control.matches?.('.film-sound') || control.matches?.('.film-cc') || control.matches?.('.view-switch[aria-checked="false"]')))) return;
+  if (control && !((playback || captions) && (control.matches?.('.film-sound') || control.matches?.('.view-switch[aria-checked="false"]')))) return;
   event.preventDefault();
   if (event.repeat) return;
   if (captions) controller.toggleCaptions?.();
@@ -131,7 +131,7 @@ export function mountFilm(frame, film) {
   });
   syncControl();
   frame.replaceChildren(video, poster, sound, announcement);
-  const captions = film.captions ? addCaptions(frame, video, film.captions) : null;
+  const captions = film.captions ? addCaptions(video, film.captions) : null;
   detachSource = attachSource(video, film, restart);
   start();
 
