@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountFilm, handleSoundShortcut } from '../media.js';
+import { mountFilm, handleFilmShortcut } from '../media.js';
 
 const film = { url: 'https://media.example/ghost-town.mp4', title: 'Ghost Town', poster: '/poster.jpg' };
 
@@ -139,12 +139,125 @@ test('desktop Space toggles once without scrolling and leaves navigation control
   let toggles = 0, prevented = 0;
   const controller = { toggleSound() { toggles++; } };
   const event = { code: 'Space', target: { closest: () => null }, preventDefault() { prevented++; } };
-  handleSoundShortcut(event, controller, true);
+  handleFilmShortcut(event, controller, true);
   assert.equal(toggles, 1);
   assert.equal(prevented, 1);
-  handleSoundShortcut({ ...event, repeat: true }, controller, true);
+  handleFilmShortcut({ ...event, repeat: true }, controller, true);
   assert.equal(toggles, 1);
-  for (const changed of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { defaultPrevented: true }, { target: { closest: () => ({}) } }, { code: 'Enter' }]) handleSoundShortcut({ ...event, ...changed }, controller, true);
-  handleSoundShortcut(event, controller, false);
+  for (const changed of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { defaultPrevented: true }, { target: { closest: () => ({}) } }, { code: 'Enter' }]) handleFilmShortcut({ ...event, ...changed }, controller, true);
+  handleFilmShortcut(event, controller, false);
   assert.equal(toggles, 1);
+});
+
+test('tapping after an interruption resumes where it stopped and preserves sound', async t => {
+  const { controller, video, sound, poster } = setup(t);
+  await Promise.resolve();
+  video.events.playing();
+  video.muted = false;
+  video.currentTime = 87.6;
+  video.paused = true;
+  video.events.pause();
+  assert.equal(sound.attributes['aria-label'], 'Resume film');
+  assert.equal(sound.textContent, 'Resume');
+  assert.ok(poster.hidden);
+  video.calls.length = 0;
+  controller.activateFilm();
+  controller.activateFilm();
+  assert.deepEqual(video.calls, ['play']);
+  assert.equal(video.currentTime, 87.6);
+  assert.equal(video.muted, false);
+  video.paused = false;
+  video.events.playing();
+  video.events.pause(); // stale event delivered after a successful restart
+  assert.equal(sound.attributes['aria-label'], 'Film sound');
+  assert.equal(sound.attributes['aria-pressed'], 'true');
+  assert.equal(sound.textContent, '');
+  controller.activateFilm();
+  assert.equal(video.muted, true);
+});
+
+test('desktop K pauses and resumes without changing sound or reloading', async t => {
+  const { controller, video } = setup(t);
+  await Promise.resolve();
+  video.events.playing();
+  video.paused = false;
+  video.calls.length = 0;
+  let handled = 0;
+  const event = { key: 'k', target: { closest: () => null }, preventDefault() { handled++; } };
+  handleFilmShortcut(event, controller, true);
+  assert.deepEqual(video.calls, ['pause']);
+  video.paused = true;
+  video.events.pause();
+  handleFilmShortcut(event, controller, false);
+  handleFilmShortcut({ ...event, ctrlKey: true }, controller, true);
+  handleFilmShortcut({ ...event, target: { closest: () => ({ matches: () => false }) } }, controller, true);
+  assert.equal(handled, 1);
+  handleFilmShortcut({ ...event, target: { closest: () => ({ matches: s => s === '.film-sound' }) } }, controller, true);
+  assert.equal(handled, 2);
+  assert.deepEqual(video.calls, ['pause', 'play']);
+  assert.equal(video.muted, true);
+});
+
+test('a tap that precedes the pause event resumes without toggling sound', async t => {
+  const { controller, video } = setup(t);
+  await Promise.resolve();
+  video.events.playing();
+  video.calls.length = 0;
+  video.paused = true;
+  controller.activateFilm();
+  assert.deepEqual(video.calls, ['play']);
+  assert.equal(video.muted, true);
+});
+
+test('an alternate-source error retries the original once at the previous time', async t => {
+  const { frame, video, sound } = setup(t);
+  await Promise.resolve();
+  video.events.playing();
+  video.src = 'https://media.example/light.mp4';
+  video.currentTime = 23.45;
+  video.muted = false;
+  video.calls.length = 0;
+  video.events.error();
+  assert.equal(video.src, film.url);
+  assert.deepEqual(video.calls, ['play']);
+  video.currentTime = 0;
+  video.events.loadedmetadata();
+  assert.equal(video.currentTime, 23.45);
+  assert.equal(video.muted, false);
+  assert.ok(!sound.disabled);
+  video.events.error();
+  assert.equal(frame.children[0].className, 'film-error');
+  assert.equal(frame.children[0].children[0].href, film.url);
+  assert.deepEqual(video.calls, ['play']);
+});
+
+test('C toggles captions without changing navigation or mute', () => {
+  let toggles = 0;
+  const controller = {toggleCaptions() { toggles++; }, toggleSound: assert.fail};
+  const event = {key: 'c', target: {closest: () => null}, preventDefault() {}};
+  handleFilmShortcut(event, controller, true);
+  handleFilmShortcut({...event, metaKey:true}, controller, true);
+  handleFilmShortcut({...event, repeat:true}, controller, true);
+  handleFilmShortcut({...event, target: {closest: () => ({matches: () => false})}}, controller, true);
+  assert.equal(toggles, 1);
+});
+
+test('the optional English track covers the published cut in chronological order', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { film } = await import('../content.js');
+  const text = await readFile(new URL('..' + film.captions, import.meta.url), 'utf8');
+  const [signature, ...blocks] = text.trim().split(/\r?\n\r?\n/);
+  assert.equal(signature, 'WEBVTT');
+  function seconds(time) {
+    const [h,m,s] = time.split(':').map(Number);
+    return h * 3600 + m * 60 + s;
+  }
+  let end = 0;
+  for (const block of blocks) {
+    const [timing, ...lines] = block.split(/\r?\n/);
+    const [start, finish] = timing.split(' --> ').map(seconds);
+    assert.ok(lines.length && start >= end && finish > start, timing);
+    end = finish;
+  }
+  assert.ok(end > 810 && end <= 821.08);
 });

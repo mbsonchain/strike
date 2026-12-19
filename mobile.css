@@ -5,14 +5,17 @@ body { height: 100dvh; overflow: clip; overscroll-behavior: none; touch-action: 
 #app, .entrance, .experience, .detail { min-height: 100svh; min-height: 100dvh; }
 .enter img { width: 172px; }
 .experience, .detail { padding-inline: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right)); padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom)); text-align: center; }
-.experience { justify-content: center; align-items: center; gap: 28px; }
+/* Let the film use the space left by the real labels and safe areas. Auto
+   margins center the stack when it fits. Keep the sky fixed if type grows. */
+.experience { height: 100dvh; align-items: center; gap: 28px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y pinch-zoom; }
+.experience .masthead { margin-top: auto; }
 .site-logo { min-width: 48px; min-height: 48px; }
 .site-logo img { width: 46px; }
-.stage { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; gap: 28px; padding-bottom: 0; }
+.stage { flex: 0 1 auto; min-height: 0; margin-bottom: auto; display: flex; flex-direction: column; align-items: center; width: 100%; gap: 28px; padding-bottom: 0; }
 .film-panel, .catalog-panel { margin: 0; width: 100%; max-width: none; }
-.film-panel { scroll-margin-top: 20px; }
-.film-frame { max-height: none; }
-.catalog-panel { padding: 0; scroll-margin-top: 20px; }
+.film-panel { display: grid; place-items: center; aspect-ratio: 16 / 9; min-height: min(42vw, 25dvh); container-type: size; scroll-margin-top: 20px; }
+.film-frame { width: min(100%, 100cqh * 16 / 9); }
+.catalog-panel { flex: none; padding: 0; scroll-margin-top: 20px; }
 .catalog-row { min-height: clamp(54px, 8svh, 76px); font-size: clamp(27px, 8.5vw, 45px); }
 .catalog-row[data-mark] { --highlight-size: min(30px, 30%) auto; gap: 16px; padding-inline: 8px; }
 .catalog-row[data-mark]::before, .catalog-row[data-mark]::after { height: 34px; }
@@ -21,10 +24,18 @@ body { height: 100dvh; overflow: clip; overscroll-behavior: none; touch-action: 
 .detail h1 { font-size: clamp(49px, 15vw, 112px); }
 .detail .controls { gap: 12px; }
 @media (max-height: 700px) {
-  .experience { gap: 16px; padding-block: 16px; }
+  .experience { gap: 16px; padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom)); }
   .stage { gap: 16px; }
   .catalog-row { min-height: 44px; font-size: clamp(24px, 7vw, 36px); }
-  .film-panel { max-width: min(100%, calc((100dvh - 340px) * 16 / 9)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .experience { gap: 10px; padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom)); }
+  .stage { flex-direction: row; align-items: safe center; }
+  .film-panel { min-width: 0; max-height: 100%; }
+  .catalog-panel { width: 35%; container-type: inline-size; }
+  .catalog-row { font-size: clamp(14px, 12cqw, 30px); }
+  .catalog-row[data-mark] { padding-inline: 3px; gap: 5px; }
+  .catalog-row[data-mark]::before, .catalog-row[data-mark]::after { height: 25px; }
 }
 
 /* Lift the page and its controls together, leaving the scenery in place. */

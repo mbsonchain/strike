@@ -4,7 +4,7 @@ import { pages, notFound } from '../content.js';
 import { metadata, pageUrl, site } from '../metadata.js';
 import { entranceMarkup, experienceMarkup, noteMarkup } from '../pages.js';
 
-const runtimeFiles = ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js'];
+const runtimeFiles = ['app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js'];
 const noteAssets = (await readdir('assets/notes')).filter(file => file.endsWith('.svg')).sort().map(file => `assets/notes/${file}`);
 const sourceFiles = [...runtimeFiles, 'index.html', 'mobile-preview.html', 'note.html', ...noteAssets];
 const sources = new Map(await Promise.all(sourceFiles.map(async file => [file, await readFile(file, 'utf8')])));
@@ -79,7 +79,8 @@ for (const page of [...pages, notFound]) {
         if (page.slug === 'home') return entranceMarkup;
         if (page.view) return experienceMarkup(page.view);
         // Keep the desktop-only network iframe out of mobile requests.
-        return `<h1 class="sr-only">${page.title}</h1>`;
+        return `<section class="detail"><h1 class="sr-only">${page.title}</h1>
+          <div class="catalog-unavailable-copy"><p><a href="${page.slug === 'network' ? 'https://desertformal.com/network/archive/all' : '/catalog'}">${page.slug === 'network' ? 'open the FORMAL archive ↗' : 'back to catalog'}</a></p></div></section>`;
       }))
     .replace('{{slug}}', page.slug)
     .replace('{{metadata}}', () => metadata(page));

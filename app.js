@@ -1,5 +1,5 @@
 import { film, pages, notFound } from './content.js';
-import { mountFilm, handleSoundShortcut } from './media.js';
+import { mountFilm, handleFilmShortcut } from './media.js';
 import { pageMarkup, entranceMarkup, experienceMarkup, logoMarkup } from './pages.js';
 import { metadata } from './metadata.js';
 import './viewport.js';
@@ -9,6 +9,15 @@ const browserTheme = document.querySelector('meta[name="theme-color"]');
 const homeColor = browserTheme.content;
 const mobile = window.matchMedia('(max-width: 760px)');
 let filmPlayer;
+
+// On phones the film and the catalog share the screen. On desktop only
+// the film view needs a player, but an existing one should keep playing.
+function mountVisibleFilm() {
+  if (filmPlayer) return;
+  const experience = app.querySelector('.experience');
+  if (!experience || (experience.dataset.view === 'catalog' && !mobile.matches)) return;
+  filmPlayer = mountFilm(experience.querySelector('.film-frame'), film);
+}
 
 function navigate(path) {
   const destination = new URL(path, location.origin);
@@ -36,16 +45,10 @@ function render(focus = false) {
     document.head.insertAdjacentHTML('beforeend', metadata(page));
     document.body.dataset.page = page.slug;
   }
-  // Switching between the film and its menu must not unmount the video.
-  if (page.view && filmPlayer) {
-    const catalog = page.view === 'catalog';
-    app.querySelector('.experience').dataset.view = page.view;
-    app.querySelector('.view-switch').setAttribute('aria-checked', String(catalog));
-    app.querySelector('h1').textContent = catalog ? 'Catalog' : film.title;
-    return;
+  if (!page.view) {
+    filmPlayer?.destroy();
+    filmPlayer = null;
   }
-  filmPlayer?.destroy();
-  filmPlayer = null;
   document.documentElement.style.setProperty('--note-color', page.backgroundColor || '');
   browserTheme.content = page.backgroundColor || homeColor;
   browserTheme.media = page.scenery ? 'not all' : 'all';
@@ -58,9 +61,18 @@ function render(focus = false) {
     return;
   }
   if (page.view) {
-    if (app.querySelector('.experience')?.dataset.view !== page.view) app.innerHTML = experienceMarkup(page.view);
-    filmPlayer = mountFilm(app.querySelector('.film-frame'), film);
-    if (focus) app.querySelector(page.view === 'catalog' && !mobile.matches ? '.catalog-row' : '.film-panel').focus({ preventScroll: true });
+    const experience = app.querySelector('.experience');
+    const catalog = page.view === 'catalog';
+    if (!experience) {
+      app.innerHTML = experienceMarkup(page.view);
+    } else if (experience.dataset.view !== page.view) {
+      experience.dataset.view = page.view;
+      experience.querySelector('.view-switch').setAttribute('aria-checked', String(catalog));
+      experience.querySelector('h1').textContent = catalog ? 'Catalog' : film.title;
+    }
+    mountVisibleFilm();
+    app.querySelector('.experience').dataset.ready = '';
+    if (focus && !experience) app.querySelector(catalog && !mobile.matches ? '.catalog-row' : '.film-panel').focus({ preventScroll: true });
     return;
   }
   app.innerHTML = pageMarkup(page, logoMarkup, mobile.matches) || `<section class="detail" aria-labelledby="page-title">
@@ -103,9 +115,10 @@ window.addEventListener('popstate', () => render(true));
 window.addEventListener('hashchange', () => render());
 mobile.addEventListener('change', () => {
   if (location.pathname.replace(/\/$/, '') === '/network') render();
+  mountVisibleFilm();
   app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
 });
 window.addEventListener('keydown', event => {
-  handleSoundShortcut(event, filmPlayer, !mobile.matches);
+  handleFilmShortcut(event, filmPlayer, !mobile.matches);
 });
 render();

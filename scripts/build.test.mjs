@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { execFile } from 'node:child_process';
-import { menuPages } from '../content.js';
+import { menuPages, pages, description as homeDescription } from '../content.js';
 
 const exec = promisify(execFile);
 const sourceRoot = new URL('../', import.meta.url);
@@ -13,7 +13,7 @@ const sourceRoot = new URL('../', import.meta.url);
 test('every page loads one complete release, and a playback-only update changes all asset addresses', async t => {
   const root = await mkdtemp(join(tmpdir(), 'strikeout-build-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
+  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
     await cp(new URL(file, sourceRoot), join(root, file), { recursive: true });
   }
   async function build() {
@@ -91,7 +91,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(!html.includes(`"/${asset}"`), `${page}: unversioned ${asset}`);
       }
     }
-    for (const file of ['app.js', 'media.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
+    for (const file of ['app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
       assert.equal(await readFile(join(root, 'dist/releases', release, file), 'utf8'), await readFile(join(root, file), 'utf8'));
     }
     const app = await readFile(join(root, 'dist/releases', release, 'app.js'), 'utf8');
@@ -111,10 +111,8 @@ test('every page loads one complete release, and a playback-only update changes 
   const routes = ['home', 'ghosts', 'catalog', 'studios', 'service', 'dopo', 'formal', 'about', 'network'];
   assert.equal(sitemap.match(/<loc>/g).length, routes.length);
   assert.doesNotMatch(sitemap, /\/home/);
-  const descriptions = {
-    ghosts: 'A short film by Matteo Alessandro Salvadei.',
-    network: 'Enter the desert FORMAL network.',
-  };
+  const descriptions = Object.fromEntries(pages.map(page => [page.slug, page.description ?? homeDescription]));
+  assert.equal(new Set(Object.values(descriptions)).size, routes.length);
   for (const slug of routes) {
     const html = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
     const url = 'https://www.strikeout.us/' + (slug === 'home' ? '' : slug);
@@ -122,7 +120,7 @@ test('every page loads one complete release, and a playback-only update changes 
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
     assert.ok(html.includes(`<meta property="og:url" content="${url}">`));
     assert.match(html, /<meta name="robots" content="index, follow">/);
-    const description = descriptions[slug] ?? 'An independent holding company based in Milan, IT.';
+    const description = descriptions[slug];
     for (const field of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
       assert.ok(html.includes(`<meta ${field} content="${description}">`), slug);
     }
@@ -136,6 +134,13 @@ test('every page loads one complete release, and a playback-only update changes 
   assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /class="site-logo" href="\/"/);
   assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /data-view="video"/);
   assert.match(await readFile(join(root, 'dist/catalog.html'), 'utf8'), /data-view="catalog"/);
+  assert.ok(home.includes('srcset="/assets/strikeout-sky-portrait.jpg"'));
+  for (const slug of ['ghosts','catalog']) {
+    const body = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
+    assert.match(body, /class="film-fallback" href="https:\/\/media\.strikeout\.us\/films\//);
+    assert.ok(body.includes('class="fallback-switch" href="' + (slug === 'ghosts' ? '/catalog' : '/ghosts') + '"'));
+    assert.doesNotMatch(body, /<video/);
+  }
   assert.equal(await build(), first, 'unchanged builds keep the same addresses');
   const mediaPath = join(root, 'media.js');
   await writeFile(mediaPath, `${await readFile(mediaPath, 'utf8')}\n// Changed playback release.\n`);

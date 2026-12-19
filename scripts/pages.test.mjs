@@ -34,6 +34,7 @@ test('desktop catalog loads the live source; mobile shows its notice without an 
   const mobile = pageMarkup(page, '', true);
   assert.match(mobile, />404<\/h1>/);
   assert.match(mobile, /catalog available on desktop only/);
-  assert.doesNotMatch(mobile, /<iframe|desertformal\.com|<details/);
+  assert.doesNotMatch(mobile, /<iframe|<details/);
+  assert.ok(mobile.includes('href="https://desertformal.com/network/archive/all"'));
   assert.match(mobile, /href="\/catalog"/);
 });

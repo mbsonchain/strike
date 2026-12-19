@@ -6,7 +6,7 @@ const root = resolve('dist');
 const { redirects } = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
 // Local previews must never consume the production film's transfer allowance.
 const localFilm = resolve(process.env.LOCAL_FILM_PATH || '../media/strikeout/ghost-town-1080p.mp4');
-const types = { '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+const types = { '.vtt': 'text/vtt; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
 const server = createServer(async (req, res) => {
   try {
     const request = new URL(req.url, 'http://localhost');
@@ -48,7 +48,8 @@ const server = createServer(async (req, res) => {
     if (!await stat(path).then(s => s.isFile()).catch(() => false)) { path = resolve(root, '404.html'); status = 404; }
     res.writeHead(status, { 'Content-Type': types[extname(path)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     const content = await readFile(path);
-    res.end(path.endsWith(`${sep}content.js`) ? content.toString().replace(/(\burl:\s*)(['"])[^'"]*\2/, "$1'/__local-film.mp4'") : content);
+    const local = path.endsWith(`${sep}content.js`) || extname(path) === '.html';
+    res.end(local ? content.toString().replace(/https:\/\/media\.strikeout\.us\/films\/[^'"]+\.mp4/g, '/__local-film.mp4') : content);
   } catch { res.writeHead(400).end('Bad request'); }
 });
 server.listen(Number(process.env.PORT || 4173), '127.0.0.1', () => console.log(`Local: http://127.0.0.1:${server.address().port}`));
