@@ -164,6 +164,12 @@ body[data-page="about"] .note-drawing {
     scrollbar-width: none;
   }
   :root::-webkit-scrollbar { display: none; }
+  /* Keep the extra sky behind Safari's controls, but lock the document at
+     its center. The film/menu can still scroll internally if it overflows. */
+  :root:has(.sky, picture.note-scenery) {
+    overflow: hidden;
+    touch-action: pinch-zoom;
+  }
   body, body[data-note] {
     position: relative;
     height: auto;
