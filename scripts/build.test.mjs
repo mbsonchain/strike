@@ -21,6 +21,8 @@ test('every page loads one complete release, and a playback-only update changes 
     const { release } = JSON.parse(await readFile(join(root, 'dist/release.json'), 'utf8'));
     for (const page of (await readdir(join(root, 'dist'))).filter(file => file.endsWith('.html'))) {
       const html = await readFile(join(root, 'dist', page), 'utf8');
+      assert.match(html, /<html\b[^>]*\btranslate="no"/, page);
+      assert.ok(html.split('</head>')[0].includes('<meta name="google" content="notranslate">'), page);
       assert.ok(html.includes(`<meta name="strikeout-release" content="${release}">`), page);
       if (page === 'mobile-preview.html') {
         assert.ok(html.includes("frame.src = '/ghosts'"));
