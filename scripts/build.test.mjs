@@ -13,7 +13,7 @@ const sourceRoot = new URL('../', import.meta.url);
 test('every page loads one complete release, and a playback-only update changes all asset addresses', async t => {
   const root = await mkdtemp(join(tmpdir(), 'strikeout-build-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
+  for (const file of ['package.json', 'scripts', 'assets', 'index.html', 'mobile-preview.html', 'note.html', 'app.js', 'media.js', 'stream.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
     await cp(new URL(file, sourceRoot), join(root, file), { recursive: true });
   }
   async function build() {
@@ -91,7 +91,7 @@ test('every page loads one complete release, and a playback-only update changes 
         assert.ok(!html.includes(`"/${asset}"`), `${page}: unversioned ${asset}`);
       }
     }
-    for (const file of ['app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
+    for (const file of ['app.js', 'media.js', 'stream.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js']) {
       assert.equal(await readFile(join(root, 'dist/releases', release, file), 'utf8'), await readFile(join(root, file), 'utf8'));
     }
     const app = await readFile(join(root, 'dist/releases', release, 'app.js'), 'utf8');

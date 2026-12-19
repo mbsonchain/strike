@@ -4,7 +4,7 @@ import { pages, notFound } from '../content.js';
 import { metadata, pageUrl, site } from '../metadata.js';
 import { entranceMarkup, experienceMarkup, noteMarkup } from '../pages.js';
 
-const runtimeFiles = ['app.js', 'media.js', 'stream.js', 'captions.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js'];
+const runtimeFiles = ['app.js', 'media.js', 'stream.js', 'content.js', 'pages.js', 'metadata.js', 'viewport.js', 'styles.css', 'mobile.css', 'pages.css', 'measurement.js'];
 const noteAssets = (await readdir('assets/notes')).filter(file => file.endsWith('.svg')).sort().map(file => `assets/notes/${file}`);
 const sourceFiles = [...runtimeFiles, 'index.html', 'mobile-preview.html', 'note.html', ...noteAssets];
 const sources = new Map(await Promise.all(sourceFiles.map(async file => [file, await readFile(file, 'utf8')])));

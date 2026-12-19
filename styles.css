@@ -41,7 +41,6 @@ a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; te
 .film-frame video::-webkit-media-controls-start-playback-button { display: none !important; }
 .film-poster, .film-fallback img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #090b10; pointer-events: none; }
 .film-sound { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 0; appearance: none; -webkit-appearance: none; background: transparent; color: white; display: grid; place-items: center; }
-.film-sound:focus-visible::after { content: ''; position: absolute; bottom: 10px; width: 32px; height: 3px; background: #a9c3db; box-shadow: 0 1px 2px #000; }
 .film-sound:disabled { cursor: wait; }
 .film-sound[data-resume] { color: #fff; text-shadow: 0 1px 4px #000, 0 0 10px #000; }
 /* The server-rendered links stay usable if the player never initializes. */

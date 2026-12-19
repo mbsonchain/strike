@@ -1,7 +1,4 @@
-:root { --edge: 16px; --sky-bleed: 50lvh; background-color: #799dbb; overflow: hidden; overscroll-behavior: none; }
-/* Oversize only the fixed sky. The first frame and restored pages start at the same origin. */
-body { height: 100dvh; overflow: clip; overscroll-behavior: none; touch-action: pinch-zoom; }
-.sky { inset: calc(0px - var(--sky-bleed)) 0; height: auto; transform: none; }
+:root { --edge: 16px; background-color: #799dbb; overscroll-behavior: none; }
 #app, .entrance, .experience, .detail { min-height: 100svh; min-height: 100dvh; }
 .enter img { width: 172px; }
 .experience, .detail { padding-inline: max(var(--edge), env(safe-area-inset-left), env(safe-area-inset-right)); padding-block: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-bottom)); text-align: center; }
@@ -40,8 +37,8 @@ body { height: 100dvh; overflow: clip; overscroll-behavior: none; touch-action: 
 
 /* Lift the page and its controls together, leaving the scenery in place. */
 @media (max-width: 760px) and (min-height: 501px) {
+  :root[data-instagram] .enter { position: relative; }
   :root[data-instagram] :is(.enter, .experience, .note-page, .catalog-unavailable) {
-    position: relative;
     top: max(-28px, -3.8svh);
   }
   :root[data-instagram] .catalog-unavailable { top: -12px; }

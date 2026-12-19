@@ -1,5 +1,5 @@
 import { film, pages, notFound } from './content.js';
-import { mountFilm, handleFilmShortcut } from './media.js';
+import { mountFilm } from './media.js';
 import { pageMarkup, entranceMarkup, experienceMarkup, logoMarkup } from './pages.js';
 import { metadata } from './metadata.js';
 import './viewport.js';
@@ -7,6 +7,7 @@ import './viewport.js';
 const app = document.querySelector('#app');
 const browserTheme = document.querySelector('meta[name="theme-color"]');
 const homeColor = browserTheme.content;
+const skyThemeMedia = browserTheme.media;
 const mobile = window.matchMedia('(max-width: 760px)');
 let filmPlayer;
 
@@ -51,7 +52,7 @@ function render(focus = false) {
   }
   document.documentElement.style.setProperty('--note-color', page.backgroundColor || '');
   browserTheme.content = page.backgroundColor || homeColor;
-  browserTheme.media = page.scenery ? 'not all' : 'all';
+  browserTheme.media = page.scenery ? 'not all' : page.backgroundColor ? 'all' : skyThemeMedia;
   document.body.toggleAttribute('data-note', Boolean(page.note));
 
   if (page.slug === 'home') {
@@ -117,8 +118,5 @@ mobile.addEventListener('change', () => {
   if (location.pathname.replace(/\/$/, '') === '/network') render();
   mountVisibleFilm();
   app.querySelector('.catalog-row[data-preview]')?.removeAttribute('data-preview');
-});
-window.addEventListener('keydown', event => {
-  handleFilmShortcut(event, filmPlayer, !mobile.matches);
 });
 render();

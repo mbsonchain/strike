@@ -1,23 +1,4 @@
-import { addCaptions } from './captions.js';
 import { attachSource } from './stream.js';
-
-// Older cached app modules may resolve this file through a release rewrite.
-export { handleFilmShortcut as handleSoundShortcut };
-
-export function handleFilmShortcut(event, controller, enabled) {
-  if (!enabled || !controller || event.defaultPrevented) return;
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  const playback = event.key === 'k' || event.key === 'K';
-  const captions = event.key === 'c' || event.key === 'C';
-  if (!captions && !playback && event.code !== 'Space' && event.key !== ' ') return;
-  const control = event.target?.closest?.('button, a, input, textarea, select, summary, [contenteditable], [role="button"], [role="switch"]');
-  if (control && !((playback || captions) && (control.matches?.('.film-sound') || control.matches?.('.view-switch[aria-checked="false"]')))) return;
-  event.preventDefault();
-  if (event.repeat) return;
-  if (captions) controller.toggleCaptions?.();
-  else if (playback) controller.togglePlayback();
-  else controller.toggleSound();
-}
 
 export function mountFilm(frame, film) {
   const video = document.createElement('video');
@@ -43,7 +24,6 @@ export function mountFilm(frame, film) {
   const sound = document.createElement('button');
   sound.className = 'film-sound';
   sound.type = 'button';
-  sound.setAttribute('aria-keyshortcuts', 'K');
   const announcement = document.createElement('span');
   announcement.className = 'sr-only';
   announcement.setAttribute('aria-live', 'polite');
@@ -131,18 +111,11 @@ export function mountFilm(frame, film) {
   });
   syncControl();
   frame.replaceChildren(video, poster, sound, announcement);
-  const captions = film.captions ? addCaptions(video, film.captions) : null;
   detachSource = attachSource(video, film, restart);
   start();
 
   return {
     toggleSound,
-    toggleCaptions() { captions?.toggle(); },
-    togglePlayback() {
-      if (disposed || sound.disabled) return;
-      if (video.paused) start();
-      else video.pause();
-    },
     activateFilm() {
       if (disposed || sound.disabled) return;
       // The tap can reach us before the browser delivers its pause event.
@@ -152,7 +125,6 @@ export function mountFilm(frame, film) {
     destroy() {
       if (disposed) return;
       disposed = true;
-      captions?.destroy();
       detachSource?.();
       video.pause();
       video.removeAttribute('src');

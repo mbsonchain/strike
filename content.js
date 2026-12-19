@@ -3,7 +3,6 @@ export const film = {
   url: 'https://media.strikeout.us/films/ghost-town-1080p-20261015.mp4',
   title: 'Ghost Town — a short film by Matteo Alessandro Salvadei',
   poster: '/assets/ghost-town-poster.jpg',
-  captions: '/assets/ghost-town.en.vtt',
 };
 
 export const menuPages = [

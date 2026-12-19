@@ -83,12 +83,6 @@ body[data-page="about"] .note-drawing {
 .note-flowers span:nth-child(3) { width: clamp(40px, min(6vw, 8dvh), 86px); bottom: 7%; right: clamp(1%, 22vw - 175px, 13%); transform: rotate(-9deg); }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 550px) {
-  :root:has(body[data-note]) { overflow: hidden; }
-  body[data-note] { height: 100dvh; min-height: 0; overflow: clip; touch-action: pinch-zoom; }
-  .note-scenery {
-    position: fixed;
-    --note-bleed: max(130px, 25lvh, env(safe-area-inset-top), env(safe-area-inset-bottom));
-  }
   .note-drawing img {
     height: auto;
     max-width: min(88cqw, 332px);
@@ -156,4 +150,48 @@ body[data-page="about"] .note-drawing {
     touch-action: pan-y pinch-zoom;
   }
   .catalog-unavailable h1 { font-size: min(25dvh, 30vw); margin-bottom: 4px; }
+}
+
+/* As on FORMAL Network, the scenery fills a real document above and below
+   the viewport. Only the foreground stays fixed, even before JS runs. */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 550px) {
+  :root {
+    --sheet-edge: max(130px, 25lvh, env(safe-area-inset-top), env(safe-area-inset-bottom));
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+  }
+  :root::-webkit-scrollbar { display: none; }
+  body, body[data-note] {
+    position: relative;
+    height: auto;
+    padding-block: var(--sheet-edge);
+    overflow: visible;
+    touch-action: pinch-zoom;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    transform: none;
+  }
+  .sky img { position: absolute; inset: 0; }
+  #app { height: 100dvh; scroll-snap-align: start; }
+  :where(#app) > :is(.entrance, .experience, .detail, .note-page) {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+  }
+  .note-scenery { --note-bleed: var(--sheet-edge); }
+}
+@media (max-width: 760px) {
+  body:not([data-note]) { --sheet-edge: 50lvh; }
+}
+/* A wide phone still gets the desktop archive. Keep its full-height contents
+   scrollable within the viewport when the device is turned sideways. */
+@media (min-width: 761px) and (pointer: coarse) and (max-height: 550px) {
+  .catalog-detail { min-height: 0; overflow-y: auto; touch-action: pan-y pinch-zoom; }
+  .catalog-content { min-height: calc(580px - 2 * var(--edge) - 144px); }
 }

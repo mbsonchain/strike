@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mountFilm, handleFilmShortcut } from '../media.js';
+import { mountFilm } from '../media.js';
 
 const film = { url: 'https://media.example/ghost-town.mp4', title: 'Ghost Town', poster: '/poster.jpg' };
 
@@ -135,20 +135,6 @@ test('a media failure leaves a working direct film link', t => {
   assert.equal(frame.children[0].children[0].href, film.url);
 });
 
-test('desktop Space toggles once without scrolling and leaves navigation controls alone', () => {
-  let toggles = 0, prevented = 0;
-  const controller = { toggleSound() { toggles++; } };
-  const event = { code: 'Space', target: { closest: () => null }, preventDefault() { prevented++; } };
-  handleFilmShortcut(event, controller, true);
-  assert.equal(toggles, 1);
-  assert.equal(prevented, 1);
-  handleFilmShortcut({ ...event, repeat: true }, controller, true);
-  assert.equal(toggles, 1);
-  for (const changed of [{ ctrlKey: true }, { shiftKey: true }, { altKey: true }, { metaKey: true }, { defaultPrevented: true }, { target: { closest: () => ({}) } }, { code: 'Enter' }]) handleFilmShortcut({ ...event, ...changed }, controller, true);
-  handleFilmShortcut(event, controller, false);
-  assert.equal(toggles, 1);
-});
-
 test('tapping after an interruption resumes where it stopped and preserves sound', async t => {
   const { controller, video, sound, poster } = setup(t);
   await Promise.resolve();
@@ -173,28 +159,6 @@ test('tapping after an interruption resumes where it stopped and preserves sound
   assert.equal(sound.attributes['aria-pressed'], 'true');
   assert.equal(sound.textContent, '');
   controller.activateFilm();
-  assert.equal(video.muted, true);
-});
-
-test('desktop K pauses and resumes without changing sound or reloading', async t => {
-  const { controller, video } = setup(t);
-  await Promise.resolve();
-  video.events.playing();
-  video.paused = false;
-  video.calls.length = 0;
-  let handled = 0;
-  const event = { key: 'k', target: { closest: () => null }, preventDefault() { handled++; } };
-  handleFilmShortcut(event, controller, true);
-  assert.deepEqual(video.calls, ['pause']);
-  video.paused = true;
-  video.events.pause();
-  handleFilmShortcut(event, controller, false);
-  handleFilmShortcut({ ...event, ctrlKey: true }, controller, true);
-  handleFilmShortcut({ ...event, target: { closest: () => ({ matches: () => false }) } }, controller, true);
-  assert.equal(handled, 1);
-  handleFilmShortcut({ ...event, target: { closest: () => ({ matches: s => s === '.film-sound' }) } }, controller, true);
-  assert.equal(handled, 2);
-  assert.deepEqual(video.calls, ['pause', 'play']);
   assert.equal(video.muted, true);
 });
 
@@ -231,33 +195,14 @@ test('an alternate-source error retries the original once at the previous time',
   assert.deepEqual(video.calls, ['play']);
 });
 
-test('C toggles captions without changing navigation or mute', () => {
-  let toggles = 0;
-  const controller = {toggleCaptions() { toggles++; }, toggleSound: assert.fail};
-  const event = {key: 'c', target: {closest: () => null}, preventDefault() {}};
-  handleFilmShortcut(event, controller, true);
-  handleFilmShortcut({...event, metaKey:true}, controller, true);
-  handleFilmShortcut({...event, repeat:true}, controller, true);
-  handleFilmShortcut({...event, target: {closest: () => ({matches: () => false})}}, controller, true);
-  assert.equal(toggles, 1);
-});
-
-test('the optional English track covers the published cut in chronological order', async () => {
+test('the film ships without tracks, custom shortcuts or a focus bar', async t => {
   const { readFile } = await import('node:fs/promises');
-  const { film } = await import('../content.js');
-  const text = await readFile(new URL('..' + film.captions, import.meta.url), 'utf8');
-  const [signature, ...blocks] = text.trim().split(/\r?\n\r?\n/);
-  assert.equal(signature, 'WEBVTT');
-  function seconds(time) {
-    const [h,m,s] = time.split(':').map(Number);
-    return h * 3600 + m * 60 + s;
-  }
-  let end = 0;
-  for (const block of blocks) {
-    const [timing, ...lines] = block.split(/\r?\n/);
-    const [start, finish] = timing.split(' --> ').map(seconds);
-    assert.ok(lines.length && start >= end && finish > start, timing);
-    end = finish;
-  }
-  assert.ok(end > 810 && end <= 821.08);
+  const { film: config } = await import('../content.js');
+  const { video, sound } = setup(t);
+  assert.ok(!config.captions);
+  assert.equal(sound.attributes['aria-keyshortcuts'], undefined);
+  assert.deepEqual(video.children, []);
+  const source = file => readFile(new URL('../' + file, import.meta.url), 'utf8');
+  assert.doesNotMatch(await source('app.js'), /addEventListener\(['"]key(?:down|up|press)['"]/);
+  assert.doesNotMatch(await source('styles.css'), /\.film-sound:focus-visible::after/);
 });
