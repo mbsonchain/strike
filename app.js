@@ -72,7 +72,6 @@ function render(focus = false) {
       experience.querySelector('h1').textContent = catalog ? 'Catalog' : film.title;
     }
     mountVisibleFilm();
-    app.querySelector('.experience').dataset.ready = '';
     if (focus && !experience) app.querySelector(catalog && !mobile.matches ? '.catalog-row' : '.film-panel').focus({ preventScroll: true });
     return;
   }
@@ -105,6 +104,7 @@ app.addEventListener('click', event => {
     event.preventDefault();
     navigate(control.href);
   } else if (control?.matches('.view-switch')) {
+    event.preventDefault();
     navigate(app.querySelector('.experience').dataset.view === 'video' ? '/catalog' : '/ghosts');
   } else if (control?.matches('.film-sound')) {
     filmPlayer?.activateFilm();

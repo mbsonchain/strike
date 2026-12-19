@@ -35,6 +35,6 @@ test('desktop catalog loads the live source; mobile shows its notice without an 
   assert.match(mobile, />404<\/h1>/);
   assert.match(mobile, /catalog available on desktop only/);
   assert.doesNotMatch(mobile, /<iframe|<details/);
-  assert.ok(mobile.includes('href="https://desertformal.com/network/archive/all"'));
+  assert.doesNotMatch(mobile, /desertformal\.com|open the FORMAL archive/);
   assert.match(mobile, /href="\/catalog"/);
 });

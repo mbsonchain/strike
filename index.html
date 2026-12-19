@@ -8,10 +8,35 @@
   <meta name="theme-color" content="#799dbb" media="(min-width: 761px) and (min-height: 551px), (min-width: 761px) and (pointer: fine)">
   {{metadata}}
   <link rel="icon" href="/assets/strikeout-s.png">
-  <link rel="preload" as="image" href="/assets/strikeout-sky-portrait.jpg" media="(max-aspect-ratio: 2/3)">
-  <link rel="preload" as="image" href="/assets/strikeout-sky.jpg" media="not all and (max-aspect-ratio: 2/3)">
+  <link rel="preload" as="image" href="/assets/strikeout-sky.jpg">
   <link rel="preconnect" href="https://use.typekit.net" crossorigin>
-  <link rel="stylesheet" href="https://use.typekit.net/sji2png.css" media="print" onload="this.onload=null;this.media='all'">
+  <script>
+    // The sky and film can paint immediately. Reveal text in its final font once.
+    (() => {
+      const root = document.documentElement;
+      const kit = document.createElement('link');
+      kit.rel = 'stylesheet';
+      kit.media = 'print';
+      kit.href = 'https://use.typekit.net/sji2png.css';
+      root.dataset.typePending = '';
+      function reveal(loaded) {
+        if (!root.hasAttribute('data-type-pending')) return;
+        clearTimeout(timeout);
+        if (!loaded) kit.remove();
+        delete root.dataset.typePending;
+      }
+      const timeout = setTimeout(() => reveal(false), 4000);
+      kit.onerror = () => reveal(false);
+      kit.onload = async () => {
+        kit.media = 'all';
+        try {
+          await document.fonts.load('900 1em "articulat-cf"');
+          reveal(true);
+        } catch { reveal(false); }
+      };
+      document.head.append(kit);
+    })();
+  </script>
   <noscript><link rel="stylesheet" href="https://use.typekit.net/sji2png.css"></noscript>
   <link rel="stylesheet" href="/styles.css">
   <link id="mobile-styles" rel="stylesheet" href="/mobile.css" media="(max-width: 760px)">
@@ -38,7 +63,6 @@
     </defs>
   </svg>
   <picture class="sky" aria-hidden="true">
-    <source media="(max-aspect-ratio: 2/3)" srcset="/assets/strikeout-sky-portrait.jpg">
     <img src="/assets/strikeout-sky.jpg" alt="" fetchpriority="high">
   </picture>
   <main id="app">{{content}}</main>

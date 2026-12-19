@@ -21,6 +21,7 @@ test('every page loads one complete release, and a playback-only update changes 
     const { release } = JSON.parse(await readFile(join(root, 'dist/release.json'), 'utf8'));
     for (const page of (await readdir(join(root, 'dist'))).filter(file => file.endsWith('.html'))) {
       const html = await readFile(join(root, 'dist', page), 'utf8');
+      assert.doesNotMatch(html, /strikeout-sky-portrait|open the FORMAL archive/, page);
       assert.match(html, /<html\b[^>]*\btranslate="no"/, page);
       assert.ok(html.split('</head>')[0].includes('<meta name="google" content="notranslate">'), page);
       assert.ok(html.includes(`<meta name="strikeout-release" content="${release}">`), page);
@@ -114,7 +115,9 @@ test('every page loads one complete release, and a playback-only update changes 
   assert.equal(sitemap.match(/<loc>/g).length, routes.length);
   assert.doesNotMatch(sitemap, /\/home/);
   const descriptions = Object.fromEntries(pages.map(page => [page.slug, page.description ?? homeDescription]));
-  assert.equal(new Set(Object.values(descriptions)).size, routes.length);
+  for (const slug of ['catalog', 'studios', 'service', 'dopo', 'formal', 'about']) {
+    assert.equal(descriptions[slug], 'An independent holding company based in Milan, IT.');
+  }
   for (const slug of routes) {
     const html = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
     const url = 'https://www.strikeout.us/' + (slug === 'home' ? '' : slug);
@@ -136,12 +139,13 @@ test('every page loads one complete release, and a playback-only update changes 
   assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /class="site-logo" href="\/"/);
   assert.match(await readFile(join(root, 'dist/ghosts.html'), 'utf8'), /data-view="video"/);
   assert.match(await readFile(join(root, 'dist/catalog.html'), 'utf8'), /data-view="catalog"/);
-  assert.ok(home.includes('srcset="/assets/strikeout-sky-portrait.jpg"'));
+  assert.ok(home.includes('src="/assets/strikeout-sky.jpg"'));
   for (const slug of ['ghosts','catalog']) {
     const body = await readFile(join(root, 'dist', slug + '.html'), 'utf8');
     assert.match(body, /<img class="film-poster"/);
     assert.doesNotMatch(body, /href="[^"]*\.mp4|film-fallback/i);
-    assert.ok(body.includes('class="fallback-switch" href="' + (slug === 'ghosts' ? '/catalog' : '/ghosts') + '"'));
+    assert.ok(body.includes('<form action="' + (slug === 'ghosts' ? '/catalog' : '/ghosts') + '"'));
+    assert.doesNotMatch(body, /fallback-switch/);
     assert.doesNotMatch(body, /<video/);
   }
   assert.equal(await build(), first, 'unchanged builds keep the same addresses');
